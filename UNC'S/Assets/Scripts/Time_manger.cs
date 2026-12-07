@@ -19,8 +19,8 @@ public class Time_manger : MonoBehaviour
         // trigger an event after 3 seconds
         if (timer >= 3f)
         {
-        Debug.Log("3 seconds passed!");
-        timer -= 3f; 
+            Debug.Log("3 seconds passed!");
+            timer -= 3f; 
         }
     }
 }
