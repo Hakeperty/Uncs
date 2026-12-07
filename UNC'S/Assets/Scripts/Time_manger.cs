@@ -16,11 +16,11 @@ public class Time_manger : MonoBehaviour
     {
         timer += Time.deltaTime;
 
-        // Example: trigger an event after 3 seconds
+        // trigger an event after 3 seconds
         if (timer >= 3f)
         {
         Debug.Log("3 seconds passed!");
-        timer -= 3f; // Subtracting the target preserves leftover frame time
+        timer -= 3f; 
         }
     }
 }
