@@ -1,26 +1,41 @@
+using System;
 using UnityEngine;
 
 public class Time_manger : MonoBehaviour
 {
-    public float timer = 0f;
-    public bool timeStart = false;
+    [Header("Level time")]
+    public float startingTime = 300f;   // Mario-style: level starts at 300
+    public float currentTime;            // counts down to 0
+    public bool isRunning = true;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    // Fired when the timer hits zero (time over!)
+    public static event Action OnTimeUp;
+
     void Start()
     {
-        timeStart = true;
+        currentTime = startingTime;
+        isRunning = true;
     }
 
-    // Update is called once per frame
     void Update()
     {
-        timer += Time.deltaTime;
+        if (!isRunning) return;
 
-        // trigger an event after 3 seconds
-        if (timer >= 3f)
+        // Mario ticks the clock once per second, not every frame
+        currentTime -= Time.deltaTime;
+
+        if (currentTime <= 0f)
         {
-            Debug.Log("3 seconds passed!");
-            timer -= 3f; 
+            currentTime = 0f;
+            isRunning = false;
+            OnTimeUp?.Invoke();
+            Debug.Log("TIME UP!");
         }
+    }
+
+    public void ResetTimer()
+    {
+        currentTime = startingTime;
+        isRunning = true;
     }
 }
