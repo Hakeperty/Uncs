@@ -26,7 +26,8 @@ public class Player_controller : MonoBehaviour
         if (isLeftPressed || isRightPressed) //checks if input left or right
         {
             int direction = isLeftPressed ? -1 : 1; //sets direction based on input
-            if (direction == 0) // if direction is 0
+            
+            if (direction == 0)
             {
                 horizontal = 1.0f * direction; // sets velocity to direction
             }
