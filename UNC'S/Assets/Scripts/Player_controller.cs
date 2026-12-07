@@ -9,25 +9,29 @@ public class Player_controller : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        rb = GetComponent<Rigidbody2D>();
+        rb = GetComponent<Rigidbody2D>(); //Gets rigidbody component
 
     }
 
     private void FixedUpdate()
     {
-        float horizontal = 0.0f;
+        float horizontal = 0.0f; // horizontal velocity
 
         bool isLeftPressed = ((Keyboard.current.aKey.isPressed) || (Keyboard.current.leftArrowKey.isPressed));
         bool isRightPressed = ((Keyboard.current.dKey.isPressed) || (Keyboard.current.rightArrowKey.isPressed));
+        // WHY USE BOOLS?!?!
+        // TODO: FIX IT.
 
-        if (isLeftPressed || isRightPressed)
+
+        if (isLeftPressed || isRightPressed) //checks if input left or right
         {
-            int direction = isLeftPressed ? -1 : 1;
-            if (direction == 0)
+            int direction = isLeftPressed ? -1 : 1; //sets direction based on input
+            if (direction == 0) // if direction is 0
             {
-                horizontal = 1.0f * direction;
+                horizontal = 1.0f * direction; // sets velocity to direction
             }
-            transform.localScale = new Vector3(direction, 1, 1);
+            transform.localPosition = new Vector3(rb.position.x + direction, rb.position.y, 1);
+            //fixed to localPostion instead of localScale change and mde the player move to current x + dictection
 
         }
 
