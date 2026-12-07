@@ -933,9 +933,6 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 <<<<<<< HEAD
 --- !u!1 &848845113
-=======
---- !u!1 &960102691
->>>>>>> 9c59f197dcba40c1ab416d59ce947d76eb662fe3
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -943,24 +940,16 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-<<<<<<< HEAD
   - component: {fileID: 848845114}
   - component: {fileID: 848845116}
   - component: {fileID: 848845115}
   m_Layer: 5
   m_Name: Text (TMP)
-=======
-  - component: {fileID: 960102693}
-  - component: {fileID: 960102692}
-  m_Layer: 0
-  m_Name: Manager_obj
->>>>>>> 9c59f197dcba40c1ab416d59ce947d76eb662fe3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
-<<<<<<< HEAD
 --- !u!224 &848845114
 RectTransform:
   m_ObjectHideFlags: 0
@@ -981,15 +970,11 @@ RectTransform:
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &848845115
-=======
---- !u!114 &960102692
->>>>>>> 9c59f197dcba40c1ab416d59ce947d76eb662fe3
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-<<<<<<< HEAD
   m_GameObject: {fileID: 848845113}
   m_Enabled: 1
   m_EditorHideFlags: 0
@@ -1078,36 +1063,12 @@ MonoBehaviour:
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &848845116
 CanvasRenderer:
-=======
-  m_GameObject: {fileID: 960102691}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 359d9c30e70baa84a912049edba10d54, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Time_manger
-  timer: 0
-  timeStart: 0
---- !u!4 &960102693
-Transform:
->>>>>>> 9c59f197dcba40c1ab416d59ce947d76eb662fe3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-<<<<<<< HEAD
   m_GameObject: {fileID: 848845113}
   m_CullTransparentMesh: 1
-=======
-  m_GameObject: {fileID: 960102691}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.46567, y: -26.78793, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
->>>>>>> 9c59f197dcba40c1ab416d59ce947d76eb662fe3
 --- !u!1 &1011932611
 GameObject:
   m_ObjectHideFlags: 0
@@ -2119,9 +2080,5 @@ SceneRoots:
   - {fileID: 3396717070544856054}
   - {fileID: 462264344}
   - {fileID: 1273100944}
-<<<<<<< HEAD
   - {fileID: 55771242}
   - {fileID: 1655624150}
-=======
-  - {fileID: 960102693}
->>>>>>> 9c59f197dcba40c1ab416d59ce947d76eb662fe3

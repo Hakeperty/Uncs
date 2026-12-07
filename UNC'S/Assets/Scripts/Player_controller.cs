@@ -33,7 +33,7 @@ public class Player_controller : MonoBehaviour
             }
             transform.localPosition = new Vector3(rb.position.x + direction * speed * Time.deltaTime, rb.position.y, 1);
             //fixed to localPostion instead of localScale change and mde the player move to current x + dictection
-
+            // INSANE FIX!!!!!!!!!
         }
 
     }
