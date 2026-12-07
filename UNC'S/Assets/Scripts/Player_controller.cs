@@ -11,6 +11,7 @@ public class Player_controller : MonoBehaviour
     public float vertical = 0.0f; // vertical velocity
 
     private Rigidbody2D rb;
+    private Heart_manager hearts;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
