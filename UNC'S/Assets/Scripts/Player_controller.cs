@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 public class Player_controller : MonoBehaviour
 {
-
+    public float speed = 1.0f;
     private Rigidbody2D rb;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -31,7 +31,7 @@ public class Player_controller : MonoBehaviour
             {
                 horizontal = 1.0f * direction; // sets velocity to direction
             }
-            transform.localPosition = new Vector3(rb.position.x + direction, rb.position.y, 1);
+            transform.localPosition = new Vector3(rb.position.x + direction * speed * Time.deltaTime, rb.position.y, 1);
             //fixed to localPostion instead of localScale change and mde the player move to current x + dictection
 
         }
