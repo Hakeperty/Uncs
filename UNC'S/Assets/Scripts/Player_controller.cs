@@ -25,6 +25,7 @@ public class Player_controller : MonoBehaviour
 
     [Header("Animation")]
     public float blinkRate = 12f;   // how fast the player blinks while invincible after a hit
+    public float flipTime = 0.8f;   // how long the F "flip off" pose stays up (longer if you hold F)
 
     private Rigidbody2D rb;
     private Heart_manager hearts;
@@ -35,6 +36,7 @@ public class Player_controller : MonoBehaviour
     float kickTimer;          // kick active countdown
     bool airKickUsed;         // one kick jump per airtime
     bool canCutJump;          // lets us cut the hop only once per jump
+    float flipTimer;          // flip-off pose countdown
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -216,6 +218,10 @@ public class Player_controller : MonoBehaviour
             || keyboard.leftShiftKey.wasPressedThisFrame);
         if (kickPressed) DoKick();
 
+        // F = flip off. Holding F keeps the pose up.
+        if (keyboard != null && keyboard.fKey.isPressed) flipTimer = flipTime;
+        else flipTimer -= Time.deltaTime;
+
         UpdateAnimation(grounded);
 
         if (hearts != null && hearts.currentHearts == 0)
@@ -243,6 +249,7 @@ public class Player_controller : MonoBehaviour
         }
 
         kickTimer = kickTime;
+        flipTimer = 0f; // kicking cancels the flip-off pose
 
         if (anim != null)
         {
@@ -275,7 +282,8 @@ public class Player_controller : MonoBehaviour
         string clip = anim.CurrentClip;
         if ((clip == "kick" || clip == "jumpkick") && !anim.IsFinished) return;
 
-        if (!grounded) anim.Play("air");
+        if (flipTimer > 0f && grounded) anim.Play("flip");
+        else if (!grounded) anim.Play("air");
         else if (Mathf.Abs(rb.linearVelocity.x) > 0.5f) anim.Play("run");
         else anim.Play("idle");
     }

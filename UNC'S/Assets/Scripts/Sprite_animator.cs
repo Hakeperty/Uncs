@@ -19,6 +19,7 @@ public class Sprite_animator : MonoBehaviour
         public int frameCount = 1;    // how many cells in a row to play
         public float fps = 10f;
         public bool loop = true;
+        public int cellPixels = 0;    // frame size for this sheet; 0 = use the animator's default (64)
 
         [NonSerialized] public Sprite[] frames;
     }
@@ -54,7 +55,7 @@ public class Sprite_animator : MonoBehaviour
         foreach (var clip in clips)
         {
             if (clip.sheet == null) continue;
-            clip.frames = Slice(clip.sheet, clip.startFrame, clip.frameCount);
+            clip.frames = Slice(clip.sheet, clip.startFrame, clip.frameCount, clip.cellPixels > 0 ? clip.cellPixels : cellPixels);
             lookup[clip.name] = clip;
         }
 
@@ -101,9 +102,10 @@ public class Sprite_animator : MonoBehaviour
         Visual.transform.localPosition = new Vector3(offset.x, bottom - feet, 0f);
     }
 
-    Sprite[] Slice(Texture2D tex, int start, int count)
+    // every cell becomes 1 world unit, so a 128px sheet drawn at 2x detail ends up the same size as a 64px one
+    Sprite[] Slice(Texture2D tex, int start, int count, int cell)
     {
-        int cols = Mathf.Max(1, tex.width / cellPixels);
+        int cols = Mathf.Max(1, tex.width / cell);
         var result = new Sprite[Mathf.Max(1, count)];
         for (int i = 0; i < result.Length; i++)
         {
@@ -111,8 +113,8 @@ public class Sprite_animator : MonoBehaviour
             int col = index % cols;
             int row = index / cols;
             // texture y starts at the bottom, our frame order starts at the top
-            var rect = new Rect(col * cellPixels, tex.height - (row + 1) * cellPixels, cellPixels, cellPixels);
-            result[i] = Sprite.Create(tex, rect, new Vector2(0.5f, 0f), cellPixels, 0, SpriteMeshType.FullRect);
+            var rect = new Rect(col * cell, tex.height - (row + 1) * cell, cell, cell);
+            result[i] = Sprite.Create(tex, rect, new Vector2(0.5f, 0f), cell, 0, SpriteMeshType.FullRect);
             result[i].name = tex.name + "_" + index;
         }
         return result;
