@@ -184,8 +184,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ghost_behaviour
   speed: 7
   returnSpeed: 4
-  noticeRange: 30
-  giveUpRange: 55
+  noticeRange: 40
+  giveUpRange: 1000
   bobHeight: 1.2
   bobSpeed: 2.5
   solidTime: 3
