@@ -275,6 +275,8 @@ MonoBehaviour:
   revealFrame: 5
   sizeMultiplier: 1.2
   sortingOrder: 10
+  waitForPlayer: 0
+  triggerRange: 35
   disableWhileSpawning:
   - {fileID: 9185977618951345401}
 --- !u!1 &4351660166936925413

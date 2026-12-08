@@ -3,6 +3,8 @@ using UnityEngine;
 
 // Plays a spawn animation when the object appears. While it plays the character is hidden
 // and frozen (physics off, its scripts off), then it pops in partway through the effect.
+// With waitForPlayer on (enemies), the character stays hidden and frozen until the player
+// comes within triggerRange, and only then spawns in.
 public class Spawn_effect : MonoBehaviour
 {
     [Header("Effect sheet")]
@@ -15,6 +17,10 @@ public class Spawn_effect : MonoBehaviour
     [Header("Size")]
     public float sizeMultiplier = 1.2f; // effect size compared to the character's art cell
     public int sortingOrder = 10;       // draw in front of the character
+
+    [Header("Trigger")]
+    public bool waitForPlayer = false;  // enemies: stay hidden until the player gets close
+    public float triggerRange = 35f;    // how close the player has to be
 
     [Header("Frozen while spawning")]
     public MonoBehaviour[] disableWhileSpawning; // e.g. Player_controller / Enemy_behaviour
@@ -39,7 +45,26 @@ public class Spawn_effect : MonoBehaviour
 
     void Start()
     {
-        if (IsSpawning) StartCoroutine(PlaySpawn());
+        if (!IsSpawning) return;
+        if (anim != null) anim.SetVisible(false); // hidden until the effect reveals it
+        StartCoroutine(waitForPlayer ? WaitThenSpawn() : PlaySpawn());
+    }
+
+    IEnumerator WaitThenSpawn()
+    {
+        Transform player = null;
+        var check = new WaitForSeconds(0.1f);
+        while (true)
+        {
+            if (player == null)
+            {
+                var p = GameObject.FindGameObjectWithTag("Player");
+                if (p != null) player = p.transform;
+            }
+            if (player != null && Vector2.Distance(player.position, transform.position) <= triggerRange) break;
+            yield return check;
+        }
+        yield return PlaySpawn();
     }
 
     IEnumerator PlaySpawn()
@@ -82,6 +107,39 @@ public class Spawn_effect : MonoBehaviour
             Unfreeze();
         }
         Destroy(go);
+    }
+
+    // The reverse: the character gets sucked into the effect (used by the end portal).
+    // Freezes it, plays the effect backwards, hides it partway, then calls onDone.
+    public IEnumerator PlayExit(System.Action onDone)
+    {
+        foreach (var bh in disableWhileSpawning) if (bh != null) bh.enabled = false;
+        if (rb != null) { rb.linearVelocity = Vector2.zero; rb.simulated = false; }
+
+        var go = new GameObject("ExitEffect");
+        go.transform.SetParent(transform, false);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sortingOrder = sortingOrder;
+        if (anim != null && anim.Visual != null)
+        {
+            sr.sortingLayerID = anim.Visual.sortingLayerID;
+            go.transform.localPosition = anim.Visual.transform.localPosition;
+            go.transform.localScale = anim.Visual.transform.localScale * sizeMultiplier;
+        }
+
+        int cols = Mathf.Max(1, sheet.width / cellPixels);
+        float frameTime = 1f / Mathf.Max(1f, fps);
+        for (int i = frameCount - 1; i >= 0; i--)
+        {
+            int col = i % cols, row = i / cols;
+            var rect = new Rect(col * cellPixels, sheet.height - (row + 1) * cellPixels, cellPixels, cellPixels);
+            sr.sprite = Sprite.Create(sheet, rect, new Vector2(0.5f, 0f), cellPixels, 0, SpriteMeshType.FullRect);
+            if (i == revealFrame && anim != null) anim.SetVisible(false);
+            yield return new WaitForSeconds(frameTime);
+        }
+        if (anim != null) anim.SetVisible(false);
+        Destroy(go);
+        onDone?.Invoke();
     }
 
     void Unfreeze()
