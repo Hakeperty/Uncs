@@ -182,10 +182,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f7bd28bf90a4c36a43b07a0dee37739, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ghost_behaviour
+  chaseArea: {fileID: 0}
   speed: 7
   returnSpeed: 4
   noticeRange: 40
-  giveUpRange: 1000
+  giveUpRange: 55
   bobHeight: 1.2
   bobSpeed: 2.5
   solidTime: 3
