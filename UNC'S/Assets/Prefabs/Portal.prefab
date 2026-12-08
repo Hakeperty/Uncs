@@ -122,6 +122,9 @@ MonoBehaviour:
   facing: 1
   exitDistance: 3
   exitHeight: 2.5
+  startsOpen: 0
+  closedTint: {r: 0.25, g: 0.25, b: 0.3, a: 0.45}
+  openFadeTime: 0.6
   nextScene: 
   snapToGround: 1
   snapDistance: 20
