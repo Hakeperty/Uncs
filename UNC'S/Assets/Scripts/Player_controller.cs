@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -19,9 +20,12 @@ public class Player_controller : MonoBehaviour
     public float kickTime = 0.18f;  // how long the kick lasts
     public GameObject kickObject;    // drag the Kick child in here (or leave empty, it auto-finds)
 
+    [Header("Debug")]
+    public bool debugGrounding = true; // tick on to spam grounding logs to the Console
+
     private Rigidbody2D rb;
-    private Collider2D col;
     private Heart_manager hearts;
+    private readonly HashSet<GameObject> floorContacts = new HashSet<GameObject>();
     int facing = 1;           // last move direction, kicks go this way
     float coyoteCounter;      // coyote time countdown
     float kickTimer;          // kick active countdown
@@ -32,7 +36,6 @@ public class Player_controller : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody2D>(); //Gets rigidbody component
-        col = GetComponent<Collider2D>(); //for ground checks
         hearts = FindAnyObjectByType<Heart_manager>(); //finds the heart manager in the scene
 
         if (kickObject == null)
@@ -63,6 +66,19 @@ public class Player_controller : MonoBehaviour
     // Call this when the player touches an enemy/hazard (e.g. via a collision trigger)
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        // grounded state comes from real physics contacts, not raycasts
+        bool isFloor = IsFloorContact(collision);
+        if (isFloor) floorContacts.Add(collision.gameObject);
+
+        if (debugGrounding)
+        {
+            var go = collision.gameObject;
+            string normals = "";
+            for (int i = 0; i < collision.contactCount; i++)
+                normals += collision.GetContact(i).normal.ToString("F2") + " ";
+            Debug.Log($"[GROUND] ENTER '{go.name}' tag='{go.tag}' floor={isFloor} contacts={collision.contactCount} normals=[{normals.Trim()}] floorObjects={floorContacts.Count}", this);
+        }
+
         // mid-kick we're the danger, not the player
         if (kickTimer > 0f && collision.gameObject.CompareTag("Enemy"))
         {
@@ -79,6 +95,30 @@ public class Player_controller : MonoBehaviour
                 Debug.Log("Player is out of hearts!");
             }
         }
+    }
+
+    private void OnCollisionExit2D(Collision2D collision)
+    {
+        bool isFloor = floorContacts.Remove(collision.gameObject);
+
+        if (debugGrounding)
+            Debug.Log($"[GROUND] EXIT '{collision.gameObject.name}' tag='{collision.gameObject.tag}' floor={isFloor} floorObjects={floorContacts.Count}", this);
+    }
+
+  
+    private bool IsFloorContact(Collision2D collision)
+    {
+        if (rb == null) return false;
+
+        var go = collision.gameObject;
+        if (go.CompareTag("Enemy") || go.CompareTag("Hazard")) return false;
+
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            ContactPoint2D p = collision.GetContact(i);
+            if (Mathf.Abs(p.normal.y) > 0.5f && p.point.y <= rb.position.y) return true;
+        }
+        return false;
     }
 
     // Power-up hooks: mushroom makes you big, shrinking puts you back to small (1 heart)
@@ -103,8 +143,14 @@ public class Player_controller : MonoBehaviour
     private void FixedUpdate()
     {
         float input = 0f;
-        if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) input -= 1f;
-        if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) input += 1f;
+        var keyboard = Keyboard.current;
+
+        // Keyboard.current can be null briefly while the input system initializes.
+        if (keyboard != null)
+        {
+            if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) input -= 1f;
+            if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) input += 1f;
+        }
 
         // rayman feel: snap toward target speed, slide to a stop fast when idle
         float vx = rb.linearVelocity.x;
@@ -143,19 +189,24 @@ public class Player_controller : MonoBehaviour
             coyoteCounter -= Time.deltaTime;
         }
 
-        bool jumpPressed = Keyboard.current.spaceKey.wasPressedThisFrame
-            || Keyboard.current.wKey.wasPressedThisFrame
-            || Keyboard.current.upArrowKey.wasPressedThisFrame;
-        bool jumpHeld = Keyboard.current.spaceKey.isPressed
-            || Keyboard.current.wKey.isPressed
-            || Keyboard.current.upArrowKey.isPressed;
+        var keyboard = Keyboard.current;
 
-        // normal jump, coyote time keeps it feeling fair off ledges
+        bool jumpPressed = keyboard != null && (keyboard.spaceKey.wasPressedThisFrame
+            || keyboard.wKey.wasPressedThisFrame
+            || keyboard.upArrowKey.wasPressedThisFrame);
+        bool jumpHeld = keyboard != null && (keyboard.spaceKey.isPressed
+            || keyboard.wKey.isPressed
+            || keyboard.upArrowKey.isPressed);
+
+        // normal jump
         if (jumpPressed && coyoteCounter > 0f)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
             coyoteCounter = 0f;
             canCutJump = true;
+
+            if (debugGrounding)
+                Debug.Log($"[GROUND] JUMP! grounded={grounded} floorObjects={floorContacts.Count} vy={rb.linearVelocity.y:F2}", this);
         }
 
         // let go of jump early and the hop gets cut short
@@ -166,8 +217,8 @@ public class Player_controller : MonoBehaviour
         }
 
         // kick / kick jump
-        bool kickPressed = Keyboard.current.kKey.wasPressedThisFrame
-            || Keyboard.current.leftShiftKey.wasPressedThisFrame;
+        bool kickPressed = keyboard != null && (keyboard.kKey.wasPressedThisFrame
+            || keyboard.leftShiftKey.wasPressedThisFrame);
         if (kickPressed) DoKick();
     }
 
@@ -178,14 +229,20 @@ public class Player_controller : MonoBehaviour
         // kicking in mid air acts like a double jump, one per airtime
         if (!grounded)
         {
-            if (airKickUsed) return;
+            if (airKickUsed)
+            {
+                if (debugGrounding) Debug.Log($"[GROUND] KICK blocked - air kick already used. floorObjects={floorContacts.Count}", this);
+                return;
+            }
             airKickUsed = true;
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, jumpForce * 0.8f));
+
+            if (debugGrounding) Debug.Log($"[GROUND] AIR KICK used! floorObjects={floorContacts.Count} vy={rb.linearVelocity.y:F2}", this);
         }
 
         kickTimer = kickTime;
 
-        // show the little foot for a moment
+        //把小腳露出來一下下 
         if (kickObject != null && !kickObject.activeSelf) StartCoroutine(FlashKick());
     }
 
@@ -198,8 +255,8 @@ public class Player_controller : MonoBehaviour
 
     bool CheckGround()
     {
-        // small ray under the feet, our own collider doesn't block it since the ray starts inside
-        float dist = (col != null ? col.bounds.extents.y : 0.5f) + 0.05f;
-        return Physics2D.Raycast(rb.position, Vector2.down, dist);
+        // true only while we're physically touching a floor object (see Enter/Exit),
+        // so coyote time and the kick jump only refresh on a real landing.
+        return floorContacts.Count > 0;
     }
 }
