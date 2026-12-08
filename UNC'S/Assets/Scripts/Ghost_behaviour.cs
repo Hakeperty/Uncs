@@ -4,14 +4,16 @@ using UnityEngine;
 //
 // Quirks:
 //  - Floats. No gravity, bobs up and down, and drifts straight through walls and floors.
-//  - Haunts you: when the player comes close it slowly follows them, anywhere.
-//    Get far enough away and it loses interest and drifts back to where it spawned.
+//  - Haunts you: it chases the player while they're inside its Chase Area box (a trigger
+//    BoxCollider2D in the scene) and never leaves that box. Leave the box and it drifts home.
+//    Without a Chase Area it uses noticeRange / giveUpRange instead.
 //  - Phases: every few seconds it fades out and turns intangible. While faded it can't hurt you,
 //    but you can't kick it either. When it fades back in on top of you, it hurts!
 [RequireComponent(typeof(Rigidbody2D))]
 public class Ghost_behaviour : MonoBehaviour
 {
     [Header("Haunting")]
+    public Collider2D chaseArea;       // box the ghost hunts in; empty = use the ranges below
     public float speed = 7f;           // drift speed while chasing
     public float returnSpeed = 4f;     // drift speed going home
     public float noticeRange = 30f;    // starts chasing when the player is this close
@@ -82,10 +84,16 @@ public class Ghost_behaviour : MonoBehaviour
         bool playerAlive = player != null;
         float dist = playerAlive ? Vector2.Distance(pos, player.position) : float.MaxValue;
 
-        if (!chasing && dist < noticeRange) chasing = true;
+        if (chaseArea != null)
+        {
+            // only hunt while the player is inside the box
+            chasing = playerAlive && chaseArea.OverlapPoint(player.position);
+        }
+        else if (!chasing && dist < noticeRange) chasing = true;
         else if (chasing && dist > giveUpRange) chasing = false;
 
         Vector2 target = chasing ? (Vector2)player.position : home;
+        if (chaseArea != null) target = chaseArea.ClosestPoint(target); // never leave the box
         float moveSpeed = chasing ? speed : returnSpeed;
         Vector2 next = Vector2.MoveTowards(pos, target, moveSpeed * Time.fixedDeltaTime);
 
@@ -96,6 +104,13 @@ public class Ghost_behaviour : MonoBehaviour
         if (anim != null && Mathf.Abs(target.x - pos.x) > 0.1f) anim.SetFacing(target.x > pos.x ? 1 : -1);
 
         rb.MovePosition(next);
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        if (chaseArea == null) return;
+        Gizmos.color = new Color(0.6f, 0.2f, 1f, 0.8f);
+        Gizmos.DrawWireCube(chaseArea.bounds.center, chaseArea.bounds.size);
     }
 
     void SetFaded(bool faded)

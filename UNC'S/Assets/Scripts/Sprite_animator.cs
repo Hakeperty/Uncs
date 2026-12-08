@@ -105,6 +105,11 @@ public class Sprite_animator : MonoBehaviour
     // every cell becomes 1 world unit, so a 128px sheet drawn at 2x detail ends up the same size as a 64px one
     Sprite[] Slice(Texture2D tex, int start, int count, int cell)
     {
+        // a sheet bigger than its import "Max Size" gets shrunk by Unity, which breaks the frame grid
+        if (tex.width % cell != 0 || tex.height % cell != 0)
+            Debug.LogWarning($"[Sprite_animator] '{tex.name}' is {tex.width}x{tex.height}, not a multiple of {cell}px frames. " +
+                             "If the png is bigger, raise Max Size in its import settings.", this);
+
         int cols = Mathf.Max(1, tex.width / cell);
         var result = new Sprite[Mathf.Max(1, count)];
         for (int i = 0; i < result.Length; i++)
