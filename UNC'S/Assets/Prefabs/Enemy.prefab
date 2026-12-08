@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 1165682282797972933}
   - component: {fileID: 5652696827990401015}
   - component: {fileID: 3252007352349634177}
+  - component: {fileID: 8448314715942939800}
+  - component: {fileID: 7532854790422010535}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Enemy
@@ -184,3 +186,55 @@ MonoBehaviour:
   rb: {fileID: 5652696827990401015}
   stride: 0.5
   enemyType: 1
+--- !u!114 &8448314715942939800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3618237104740077649}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9873bac946cc4ca1b3ce95779e22c907, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprite_animator
+  clips:
+  - name: walk
+    sheet: {fileID: 2800000, guid: fce706c74a0dc7147ade1c9dd8f35d9c, type: 3}
+    startFrame: 0
+    frameCount: 3
+    fps: 8
+    loop: 1
+  - name: idle
+    sheet: {fileID: 2800000, guid: 395f31b837280f84093b789f303b19f1, type: 3}
+    startFrame: 0
+    frameCount: 2
+    fps: 3
+    loop: 1
+  cellPixels: 64
+  bodyPixelHeight: 45
+  footPixel: 14
+  sizeMultiplier: 1
+  artFacesRight: 1
+  sortingOrder: 5
+--- !u!114 &7532854790422010535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3618237104740077649}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6af4765c12fe4a09a12588be2ee89915, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Spawn_effect
+  sheet: {fileID: 2800000, guid: fc31cfbf7d9989247bb9d01c0868d838, type: 3}
+  cellPixels: 64
+  frameCount: 9
+  fps: 12
+  revealFrame: 4
+  sizeMultiplier: 1.2
+  sortingOrder: 10
+  disableWhileSpawning:
+  - {fileID: 3252007352349634177}
