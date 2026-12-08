@@ -23,8 +23,12 @@ public class Player_controller : MonoBehaviour
     [Header("Debug")]
     public bool debugGrounding = true; // tick on to spam grounding logs to the Console
 
+    [Header("Animation")]
+    public float blinkRate = 12f;   // how fast the player blinks while invincible after a hit
+
     private Rigidbody2D rb;
     private Heart_manager hearts;
+    private Sprite_animator anim;
     private readonly HashSet<GameObject> floorContacts = new HashSet<GameObject>();
     int facing = 1;           // last move direction, kicks go this way
     float coyoteCounter;      // coyote time countdown
@@ -37,17 +41,25 @@ public class Player_controller : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>(); //Gets rigidbody component
         hearts = FindAnyObjectByType<Heart_manager>(); //finds the heart manager in the scene
+        anim = GetComponent<Sprite_animator>(); // sprite sheet animations (idle/run/air/kick/jumpkick)
 
         if (kickObject == null)
         {
             var foot = transform.Find("Kick"); // grab the Kick child automatically if it's there
             if (foot != null) kickObject = foot.gameObject;
         }
+
+        // the kick is drawn by the animation now, so hide the old placeholder foot bar
+        if (anim != null && kickObject != null)
+        {
+            var footRenderer = kickObject.GetComponent<SpriteRenderer>();
+            if (footRenderer != null) footRenderer.enabled = false;
+        }
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
-        // unsubscribe from static events so we don't leak references
+        // unsubscribe from static events so we don't leak references (also runs while frozen by Spawn_effect)
         Time_manger.OnTimeUp -= HandleTimeUp;
     }
 
@@ -204,7 +216,9 @@ public class Player_controller : MonoBehaviour
             || keyboard.leftShiftKey.wasPressedThisFrame);
         if (kickPressed) DoKick();
 
-        if (hearts.currentHearts == 0)
+        UpdateAnimation(grounded);
+
+        if (hearts != null && hearts.currentHearts == 0)
         {
             GameObject.Destroy(gameObject);
         }
@@ -230,6 +244,12 @@ public class Player_controller : MonoBehaviour
 
         kickTimer = kickTime;
 
+        if (anim != null)
+        {
+            anim.SetFacing(facing);
+            anim.Play(grounded ? "kick" : "jumpkick", true);
+        }
+
         //把小腳露出來一下下 
         if (kickObject != null && !kickObject.activeSelf) StartCoroutine(FlashKick());
     }
@@ -239,6 +259,25 @@ public class Player_controller : MonoBehaviour
         kickObject.SetActive(true);
         yield return new WaitForSeconds(kickTime);
         if (gameObject.activeInHierarchy) kickObject.SetActive(false);
+    }
+
+    void UpdateAnimation(bool grounded)
+    {
+        if (anim == null) return;
+
+        anim.SetFacing(facing);
+
+        // blink while invincible after taking a hit
+        bool blinkOff = hearts != null && hearts.IsInvincible && Mathf.Repeat(Time.time * blinkRate, 1f) < 0.5f;
+        anim.SetVisible(!blinkOff);
+
+        // let a kick animation finish before switching back
+        string clip = anim.CurrentClip;
+        if ((clip == "kick" || clip == "jumpkick") && !anim.IsFinished) return;
+
+        if (!grounded) anim.Play("air");
+        else if (Mathf.Abs(rb.linearVelocity.x) > 0.5f) anim.Play("run");
+        else anim.Play("idle");
     }
 
     bool CheckGround()

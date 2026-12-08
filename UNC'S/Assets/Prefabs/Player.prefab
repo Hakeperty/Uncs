@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 2294723996102489846}
   - component: {fileID: 9185977618951345401}
   - component: {fileID: 625800754522536375}
+  - component: {fileID: 2941794546170881395}
+  - component: {fileID: 8958749355353596222}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -344,3 +346,73 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &2941794546170881395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 370079639735634008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9873bac946cc4ca1b3ce95779e22c907, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprite_animator
+  clips:
+  - name: idle
+    sheet: {fileID: 2800000, guid: aa68609fee890c44cbb10c11b0992e2b, type: 3}
+    startFrame: 0
+    frameCount: 1
+    fps: 1
+    loop: 1
+  - name: run
+    sheet: {fileID: 2800000, guid: aa68609fee890c44cbb10c11b0992e2b, type: 3}
+    startFrame: 0
+    frameCount: 5
+    fps: 12
+    loop: 1
+  - name: air
+    sheet: {fileID: 2800000, guid: aa68609fee890c44cbb10c11b0992e2b, type: 3}
+    startFrame: 2
+    frameCount: 1
+    fps: 1
+    loop: 1
+  - name: kick
+    sheet: {fileID: 2800000, guid: 2c52517837bf41c45994b86855c0cd2c, type: 3}
+    startFrame: 1
+    frameCount: 5
+    fps: 20
+    loop: 0
+  - name: jumpkick
+    sheet: {fileID: 2800000, guid: b670da28ecf94234cbe84aa8681cf63e, type: 3}
+    startFrame: 0
+    frameCount: 3
+    fps: 15
+    loop: 0
+  cellPixels: 64
+  bodyPixelHeight: 58
+  footPixel: 3
+  sizeMultiplier: 1
+  artFacesRight: 1
+  sortingOrder: 5
+--- !u!114 &8958749355353596222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 370079639735634008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6af4765c12fe4a09a12588be2ee89915, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Spawn_effect
+  sheet: {fileID: 2800000, guid: 48b1c95bb1a3c974cb8817abb8c6d149, type: 3}
+  cellPixels: 64
+  frameCount: 14
+  fps: 18
+  revealFrame: 5
+  sizeMultiplier: 1.2
+  sortingOrder: 10
+  disableWhileSpawning:
+  - {fileID: 9185977618951345401}
