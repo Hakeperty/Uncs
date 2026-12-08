@@ -1,0 +1,663 @@
+fileFormatVersion: 2
+guid: c2245b48325542d47847241948dce0d2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7910613772362555986
+    second: globbob_profilvecka_2026_0
+  - first:
+      213: 3759280823529258343
+    second: globbob_profilvecka_2026_1
+  - first:
+      213: -1326494088979892267
+    second: globbob_profilvecka_2026_2
+  - first:
+      213: 3590768841150081468
+    second: globbob_profilvecka_2026_3
+  - first:
+      213: 4279797088238624367
+    second: globbob_profilvecka_2026_4
+  - first:
+      213: 4300475515584354293
+    second: globbob_profilvecka_2026_5
+  - first:
+      213: -745227309474071588
+    second: globbob_profilvecka_2026_6
+  - first:
+      213: -6989287353142772609
+    second: globbob_profilvecka_2026_7
+  - first:
+      213: 1187637882206440509
+    second: globbob_profilvecka_2026_8
+  - first:
+      213: -5917018224061801266
+    second: globbob_profilvecka_2026_9
+  - first:
+      213: -538065036783939446
+    second: globbob_profilvecka_2026_10
+  - first:
+      213: 7080636280416855189
+    second: globbob_profilvecka_2026_11
+  - first:
+      213: -4279907402641818739
+    second: globbob_profilvecka_2026_12
+  - first:
+      213: 1484845345840229249
+    second: globbob_profilvecka_2026_13
+  - first:
+      213: 6711320125273271369
+    second: globbob_profilvecka_2026_14
+  - first:
+      213: 7495932872451417456
+    second: globbob_profilvecka_2026_15
+  - first:
+      213: 1989811661963290631
+    second: globbob_profilvecka_2026_16
+  - first:
+      213: 4366715970299019163
+    second: globbob_profilvecka_2026_17
+  - first:
+      213: 3357480039595112116
+    second: globbob_profilvecka_2026_18
+  - first:
+      213: -1848693085449390300
+    second: globbob_profilvecka_2026_19
+  - first:
+      213: -3971680399289677180
+    second: globbob_profilvecka_2026_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_0
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 31
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 252abf0505528cd60800000000000000
+      internalID: 7910613772362555986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_1
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 23
+        width: 178
+        height: 214
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76d3661ddf5ab2430800000000000000
+      internalID: 3759280823529258343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_2
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 39
+        width: 26
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d7b2b577a8579de0800000000000000
+      internalID: -1326494088979892267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_3
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 31
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb9aa4f7c39f4d130800000000000000
+      internalID: 3590768841150081468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_4
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 23
+        width: 178
+        height: 214
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6ed633c6c4e46b30800000000000000
+      internalID: 4279797088238624367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_5
+      rect:
+        serializedVersion: 2
+        x: 619
+        y: 39
+        width: 26
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f79baf42bb5eab30800000000000000
+      internalID: 4300475515584354293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_6
+      rect:
+        serializedVersion: 2
+        x: 843
+        y: 31
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdbb0edd5bb68a5f0800000000000000
+      internalID: -745227309474071588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_7
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 23
+        width: 178
+        height: 214
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7c7bc2ee20110f90800000000000000
+      internalID: -6989287353142772609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_8
+      rect:
+        serializedVersion: 2
+        x: 1019
+        y: 39
+        width: 26
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3c46ba8c565b7010800000000000000
+      internalID: 1187637882206440509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_9
+      rect:
+        serializedVersion: 2
+        x: 1243
+        y: 31
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecc9841664782eda0800000000000000
+      internalID: -5917018224061801266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_10
+      rect:
+        serializedVersion: 2
+        x: 1255
+        y: 23
+        width: 178
+        height: 214
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a809f6823b86888f0800000000000000
+      internalID: -538065036783939446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_11
+      rect:
+        serializedVersion: 2
+        x: 1419
+        y: 39
+        width: 26
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5946df5ae29734260800000000000000
+      internalID: 7080636280416855189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_12
+      rect:
+        serializedVersion: 2
+        x: 1643
+        y: 31
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8b38f9a4e6ba94c0800000000000000
+      internalID: -4279907402641818739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_13
+      rect:
+        serializedVersion: 2
+        x: 1655
+        y: 23
+        width: 178
+        height: 214
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18be23999fa3b9410800000000000000
+      internalID: 1484845345840229249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_14
+      rect:
+        serializedVersion: 2
+        x: 1819
+        y: 39
+        width: 26
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94ce7d88816632d50800000000000000
+      internalID: 6711320125273271369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_15
+      rect:
+        serializedVersion: 2
+        x: 2043
+        y: 31
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 075e3aa7b37e60860800000000000000
+      internalID: 7495932872451417456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_16
+      rect:
+        serializedVersion: 2
+        x: 2055
+        y: 23
+        width: 178
+        height: 214
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70860410a2b3d9b10800000000000000
+      internalID: 1989811661963290631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_17
+      rect:
+        serializedVersion: 2
+        x: 2219
+        y: 39
+        width: 26
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9fb2b40a01b99c30800000000000000
+      internalID: 4366715970299019163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_18
+      rect:
+        serializedVersion: 2
+        x: 2443
+        y: 31
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b6f78cae4a289e20800000000000000
+      internalID: 3357480039595112116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_19
+      rect:
+        serializedVersion: 2
+        x: 2455
+        y: 23
+        width: 178
+        height: 214
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 427711ffe6f1856e0800000000000000
+      internalID: -1848693085449390300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: globbob_profilvecka_2026_20
+      rect:
+        serializedVersion: 2
+        x: 2619
+        y: 39
+        width: 26
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48a05fe38b1c1e8c0800000000000000
+      internalID: -3971680399289677180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      globbob_profilvecka_2026_0: 7910613772362555986
+      globbob_profilvecka_2026_1: 3759280823529258343
+      globbob_profilvecka_2026_10: -538065036783939446
+      globbob_profilvecka_2026_11: 7080636280416855189
+      globbob_profilvecka_2026_12: -4279907402641818739
+      globbob_profilvecka_2026_13: 1484845345840229249
+      globbob_profilvecka_2026_14: 6711320125273271369
+      globbob_profilvecka_2026_15: 7495932872451417456
+      globbob_profilvecka_2026_16: 1989811661963290631
+      globbob_profilvecka_2026_17: 4366715970299019163
+      globbob_profilvecka_2026_18: 3357480039595112116
+      globbob_profilvecka_2026_19: -1848693085449390300
+      globbob_profilvecka_2026_2: -1326494088979892267
+      globbob_profilvecka_2026_20: -3971680399289677180
+      globbob_profilvecka_2026_3: 3590768841150081468
+      globbob_profilvecka_2026_4: 4279797088238624367
+      globbob_profilvecka_2026_5: 4300475515584354293
+      globbob_profilvecka_2026_6: -745227309474071588
+      globbob_profilvecka_2026_7: -6989287353142772609
+      globbob_profilvecka_2026_8: 1187637882206440509
+      globbob_profilvecka_2026_9: -5917018224061801266
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
