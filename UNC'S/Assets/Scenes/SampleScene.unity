@@ -1557,9 +1557,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c109ed8f35e6794bacc321ae2de6a9f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Heart_manager
-  smallMaxHearts: 1
-  bigMaxHearts: 3
-  currentHearts: 0
+  maxHearts: 3
+  currentHearts: 3
+  invincibilityTime: 1
 --- !u!4 &1015767835 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 728815321706224714, guid: 042272e22c78dbb43acd2651434174b0, type: 3}

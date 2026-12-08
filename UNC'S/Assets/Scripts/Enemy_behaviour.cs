@@ -14,8 +14,8 @@ public class Enemy_behaviour : MonoBehaviour
     void Start()
     {
         stride = 0.5f;
+        rb = GetComponent<Rigidbody2D>(); // grab the rigidbody BEFORE touching it
         rb.gravityScale = 50.0f;
-        rb = GetComponent<Rigidbody2D>();
         Player = GameObject.FindGameObjectWithTag("Player");
     }
 

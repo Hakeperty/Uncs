@@ -58,9 +58,9 @@ public class Player_controller : MonoBehaviour
 
     private void HandleTimeUp()
     {
-        // Mario-style: running out of time costs you a life (here, all your hearts)
+        // running out of time kills you outright, no matter how many hearts are left
         Debug.Log("Player died from TIME UP!");
-        if (hearts != null) hearts.TakeDamage();
+        if (hearts != null) hearts.Kill();
     }
 
     // Call this when the player touches an enemy/hazard (e.g. via a collision trigger)
@@ -89,6 +89,7 @@ public class Player_controller : MonoBehaviour
 
         if (collision.gameObject.CompareTag("Enemy") || collision.gameObject.CompareTag("Hazard"))
         {
+            // lose 1 of 3 hearts (ignored while still invincible from the last hit)
             if (hearts != null && !hearts.TakeDamage())
             {
                 // game over - deactivate the player or reload the level here
@@ -119,25 +120,6 @@ public class Player_controller : MonoBehaviour
             if (Mathf.Abs(p.normal.y) > 0.5f && p.point.y <= rb.position.y) return true;
         }
         return false;
-    }
-
-    // Power-up hooks: mushroom makes you big, shrinking puts you back to small (1 heart)
-    public void MakeBig()
-    {
-        if (hearts != null)
-        {
-            hearts.SetSize(true);
-            transform.localScale = transform.localScale * 1.5f; // grow the sprite, Mario-style
-        }
-    }
-
-    public void MakeSmall()
-    {
-        if (hearts != null)
-        {
-            hearts.SetSize(false);
-            transform.localScale = transform.localScale / 1.5f;
-        }
     }
 
     private void FixedUpdate()
