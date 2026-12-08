@@ -7,6 +7,12 @@ public class Main_menu : MonoBehaviour
     public GameObject menu;
     public GameObject credits;
 
+    private void Start()
+    {
+        menu.SetActive(true);
+        credits.SetActive(false);
+    }
+
     public void ExitGame()
     {
         Application.Quit();
@@ -15,11 +21,18 @@ public class Main_menu : MonoBehaviour
 
     public void Credits()
     {
-        credits.SetActive(false);
+        credits.SetActive(true);
+        menu.SetActive(false);
     }
 
     public void BackToMenu()
     {
-        SceneManager.LoadScene("MainMenu");
+        credits.SetActive(false);
+        menu.SetActive(true);
+    }
+
+    public void Play()
+    {
+        SceneManager.LoadScene("SampleScene");
     }
 }
