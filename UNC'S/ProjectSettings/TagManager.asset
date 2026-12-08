@@ -8,6 +8,7 @@ TagManager:
   - Walls
   - Enemy
   - Hazard
+  - EnemyWall
   layers:
   - Default
   - TransparentFX
