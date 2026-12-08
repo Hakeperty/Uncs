@@ -13,7 +13,6 @@ GameObject:
   - component: {fileID: 6851306221314536977}
   - component: {fileID: 2294723996102489846}
   - component: {fileID: 9185977618951345401}
-  - component: {fileID: 625800754522536375}
   - component: {fileID: 2941794546170881395}
   - component: {fileID: 8958749355353596222}
   m_Layer: 0
@@ -133,7 +132,7 @@ BoxCollider2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 370079639735634008}
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
   m_Material: {fileID: 0}
@@ -185,75 +184,99 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   speed: 10
---- !u!60 &625800754522536375
-PolygonCollider2D:
+  accel: 80
+  drag: 60
+  jumpForce: 13
+  coyoteTime: 0.12
+  jumpCut: 0.45
+  kickForce: 16
+  kickTime: 0.18
+  kickObject: {fileID: 0}
+  debugGrounding: 1
+  blinkRate: 12
+  flipTime: 0.8
+--- !u!114 &2941794546170881395
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 370079639735634008}
   m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 2}
-    newSize: {x: 1, y: 1}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Points:
-    m_Paths:
-    - - {x: 0, y: 1}
-      - {x: -0.15234375, y: 0.97265625}
-      - {x: -0.29296875, y: 0.90234375}
-      - {x: -0.40234375, y: 0.79296875}
-      - {x: -0.47265625, y: 0.65234375}
-      - {x: -0.5, y: 0.5}
-      - {x: -0.5, y: -0.5}
-      - {x: -0.47265625, y: -0.65234375}
-      - {x: -0.40234375, y: -0.79296875}
-      - {x: -0.29296875, y: -0.90234375}
-      - {x: -0.15234375, y: -0.97265625}
-      - {x: 0, y: -1}
-      - {x: 0.15234375, y: -0.97265625}
-      - {x: 0.29296875, y: -0.90234375}
-      - {x: 0.40234375, y: -0.79296875}
-      - {x: 0.47265625, y: -0.65234375}
-      - {x: 0.5, y: -0.5}
-      - {x: 0.5, y: 0.5}
-      - {x: 0.47265625, y: 0.65234375}
-      - {x: 0.40234375, y: 0.79296875}
-      - {x: 0.29296875, y: 0.90234375}
-      - {x: 0.15234375, y: 0.97265625}
-  m_UseDelaunayMesh: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9873bac946cc4ca1b3ce95779e22c907, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprite_animator
+  clips:
+  - name: idle
+    sheet: {fileID: 2800000, guid: aa68609fee890c44cbb10c11b0992e2b, type: 3}
+    startFrame: 0
+    frameCount: 1
+    fps: 1
+    loop: 1
+    cellPixels: 0
+  - name: run
+    sheet: {fileID: 2800000, guid: aa68609fee890c44cbb10c11b0992e2b, type: 3}
+    startFrame: 0
+    frameCount: 5
+    fps: 12
+    loop: 1
+    cellPixels: 0
+  - name: air
+    sheet: {fileID: 2800000, guid: aa68609fee890c44cbb10c11b0992e2b, type: 3}
+    startFrame: 2
+    frameCount: 1
+    fps: 1
+    loop: 1
+    cellPixels: 0
+  - name: kick
+    sheet: {fileID: 2800000, guid: 2c52517837bf41c45994b86855c0cd2c, type: 3}
+    startFrame: 1
+    frameCount: 5
+    fps: 20
+    loop: 0
+    cellPixels: 0
+  - name: jumpkick
+    sheet: {fileID: 2800000, guid: b670da28ecf94234cbe84aa8681cf63e, type: 3}
+    startFrame: 0
+    frameCount: 3
+    fps: 15
+    loop: 0
+    cellPixels: 0
+  - name: flip
+    sheet: {fileID: 2800000, guid: d0ced6c4bc5f4fa9b1242cd3979b6f04, type: 3}
+    startFrame: 0
+    frameCount: 1
+    fps: 1
+    loop: 1
+    cellPixels: 128
+  cellPixels: 64
+  bodyPixelHeight: 58
+  footPixel: 3
+  sizeMultiplier: 1
+  artFacesRight: 1
+  sortingOrder: 5
+--- !u!114 &8958749355353596222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 370079639735634008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6af4765c12fe4a09a12588be2ee89915, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Spawn_effect
+  sheet: {fileID: 2800000, guid: 48b1c95bb1a3c974cb8817abb8c6d149, type: 3}
+  cellPixels: 64
+  frameCount: 14
+  fps: 18
+  revealFrame: 5
+  sizeMultiplier: 1.2
+  sortingOrder: 10
+  disableWhileSpawning:
+  - {fileID: 9185977618951345401}
 --- !u!1 &4351660166936925413
 GameObject:
   m_ObjectHideFlags: 0
@@ -346,80 +369,3 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!114 &2941794546170881395
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 370079639735634008}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9873bac946cc4ca1b3ce95779e22c907, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Sprite_animator
-  clips:
-  - name: idle
-    sheet: {fileID: 2800000, guid: aa68609fee890c44cbb10c11b0992e2b, type: 3}
-    startFrame: 0
-    frameCount: 1
-    fps: 1
-    loop: 1
-  - name: run
-    sheet: {fileID: 2800000, guid: aa68609fee890c44cbb10c11b0992e2b, type: 3}
-    startFrame: 0
-    frameCount: 5
-    fps: 12
-    loop: 1
-  - name: air
-    sheet: {fileID: 2800000, guid: aa68609fee890c44cbb10c11b0992e2b, type: 3}
-    startFrame: 2
-    frameCount: 1
-    fps: 1
-    loop: 1
-  - name: kick
-    sheet: {fileID: 2800000, guid: 2c52517837bf41c45994b86855c0cd2c, type: 3}
-    startFrame: 1
-    frameCount: 5
-    fps: 20
-    loop: 0
-  - name: jumpkick
-    sheet: {fileID: 2800000, guid: b670da28ecf94234cbe84aa8681cf63e, type: 3}
-    startFrame: 0
-    frameCount: 3
-    fps: 15
-    loop: 0
-  - name: flip
-    sheet: {fileID: 2800000, guid: d0ced6c4bc5f4fa9b1242cd3979b6f04, type: 3}
-    startFrame: 0
-    frameCount: 1
-    fps: 1
-    loop: 1
-    cellPixels: 128
-  cellPixels: 64
-  bodyPixelHeight: 58
-  footPixel: 3
-  sizeMultiplier: 1
-  artFacesRight: 1
-  sortingOrder: 5
---- !u!114 &8958749355353596222
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 370079639735634008}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6af4765c12fe4a09a12588be2ee89915, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Spawn_effect
-  sheet: {fileID: 2800000, guid: 48b1c95bb1a3c974cb8817abb8c6d149, type: 3}
-  cellPixels: 64
-  frameCount: 14
-  fps: 18
-  revealFrame: 5
-  sizeMultiplier: 1.2
-  sortingOrder: 10
-  disableWhileSpawning:
-  - {fileID: 9185977618951345401}
