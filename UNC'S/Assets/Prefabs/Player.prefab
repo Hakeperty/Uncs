@@ -389,6 +389,13 @@ MonoBehaviour:
     frameCount: 3
     fps: 15
     loop: 0
+  - name: flip
+    sheet: {fileID: 2800000, guid: d0ced6c4bc5f4fa9b1242cd3979b6f04, type: 3}
+    startFrame: 0
+    frameCount: 1
+    fps: 1
+    loop: 1
+    cellPixels: 128
   cellPixels: 64
   bodyPixelHeight: 58
   footPixel: 3
