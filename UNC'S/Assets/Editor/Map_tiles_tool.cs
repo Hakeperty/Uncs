@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -119,8 +120,174 @@ public static class Map_tiles_tool
     [MenuItem("Tools/Map Tiles/Create Tilemap In Scene")]
     public static void CreateTilemapInScene()
     {
+        Tilemap map = CreateMapTilemap(Vector3.zero);
+        Selection.activeGameObject = map.gameObject;
+        Debug.Log("[Map Tiles] Created 'Map Grid/Map Tilemap'. Open Window > 2D > Tile Palette, choose 'Map Tiles' and paint.");
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Convert the blocked-out level (pink floors + yellow walls) into tiles.
+    //   pink   -> dark ground set: Ground_Top on the surface row, Ground_Fill below
+    //   yellow -> green set as a wall: Grass_Top_Corner on top, Grass_Side on the edges
+    //             (mirrored on the right), Grass_Fill in the middle
+    // The old blocks are switched off (not deleted), and Ctrl+Z undoes the whole thing.
+    // ---------------------------------------------------------------------------------------------
+    const float GroundSurfaceDrop = 26f / 16f; // Ground_Top's grass line is 26px below the tile top = 1.625 units
+
+    [MenuItem("Tools/Map Tiles/Convert Pink + Yellow Blocks To Tiles")]
+    public static void ConvertBlockoutToTiles()
+    {
+        var floors = new List<SpriteRenderer>();
+        var walls = new List<SpriteRenderer>();
+        foreach (var sr in Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+        {
+            if (!sr.enabled || !sr.gameObject.activeInHierarchy) continue;
+            if (sr.GetComponentInParent<Grid>() != null) continue; // already tiles
+            if (sr.CompareTag("Player") || sr.CompareTag("Enemy")) continue;
+
+            Color c = sr.color;
+            if (c.r > 0.7f && c.g < 0.4f && c.b > 0.7f) floors.Add(sr);       // pink
+            else if (c.r > 0.7f && c.g > 0.7f && c.b < 0.4f) walls.Add(sr);   // yellow
+        }
+
+        if (floors.Count == 0 && walls.Count == 0)
+        {
+            Debug.LogWarning("[Map Tiles] No pink or yellow blocks found in the open scene.");
+            return;
+        }
+
+        Tile groundTop = GetTile("Ground_Top", "New_Piskel_1", Tile.ColliderType.Sprite);
+        Tile groundFill = GetTile("Ground_Fill", "New_Piskel_2", Tile.ColliderType.Grid);
+        Tile wallTop = GetTile("Grass_Top_Corner", "profilvecka_1", Tile.ColliderType.Sprite);
+        Tile wallSide = GetTile("Grass_Side", "profilvecka_3", Tile.ColliderType.Grid);
+        Tile wallFill = GetTile("Grass_Fill", "profilvecka_4", Tile.ColliderType.Grid);
+        if (groundTop == null || groundFill == null || wallTop == null || wallSide == null || wallFill == null)
+        {
+            Debug.LogError("[Map Tiles] Couldn't load the tile sprites from " + SpriteFolder + ".");
+            return;
+        }
+
+        // Line the grid up so the floors move as little as possible:
+        // y so each floor's top lands on Ground_Top's grass line, x so block edges land on cell edges.
+        float oy = BestOffset(floors.ConvertAll(f => f.bounds.max.y + GroundSurfaceDrop));
+        var xEdges = new List<float>();
+        foreach (var f in floors) { xEdges.Add(f.bounds.min.x); xEdges.Add(f.bounds.max.x); }
+        foreach (var w in walls) { xEdges.Add(w.bounds.min.x); xEdges.Add(w.bounds.max.x); }
+        float ox = BestOffset(xEdges);
+
+        Tilemap map = CreateMapTilemap(new Vector3(ox, oy, 0f));
+        Undo.RegisterCompleteObjectUndo(map, "Convert blocks to tiles");
+        var mirror = Matrix4x4.Scale(new Vector3(-1f, 1f, 1f));
+        float maxShift = 0f;
+
+        foreach (var f in floors)
+        {
+            Bounds b = f.bounds;
+            ColumnRange(b, ox, out int c0, out int c1);
+            int top = Mathf.RoundToInt((b.max.y + GroundSurfaceDrop - oy) / CellSize) - 1; // row whose grass line is nearest the floor top
+            int rows = Mathf.Max(1, Mathf.RoundToInt(b.size.y / CellSize));
+
+            for (int c = c0; c < c1; c++)
+                for (int r = top; r > top - rows; r--)
+                    map.SetTile(new Vector3Int(c, r, 0), r == top ? groundTop : groundFill);
+
+            float shift = (oy + (top + 1) * CellSize - GroundSurfaceDrop) - b.max.y;
+            maxShift = Mathf.Max(maxShift, Mathf.Abs(shift));
+            Debug.Log($"[Map Tiles] {f.name}: {c1 - c0}x{rows} tiles, floor top moved {shift:+0.00;-0.00} units");
+        }
+
+        // walls go on last so they sit over the floor they stand on
+        foreach (var w in walls)
+        {
+            Bounds b = w.bounds;
+            ColumnRange(b, ox, out int c0, out int c1);
+            int r0 = Mathf.RoundToInt((b.min.y - oy) / CellSize);
+            int r1 = Mathf.Max(r0 + 1, Mathf.RoundToInt((b.max.y - oy) / CellSize));
+
+            for (int c = c0; c < c1; c++)
+            {
+                bool left = c == c0, right = c == c1 - 1 && c1 - c0 > 1;
+                for (int r = r0; r < r1; r++)
+                {
+                    var pos = new Vector3Int(c, r, 0);
+                    bool isTop = r == r1 - 1;
+                    Tile t = isTop && (left || right) ? wallTop : (left || right) ? wallSide : wallFill;
+                    map.SetTile(pos, t);
+                    if (right) map.SetTransformMatrix(pos, mirror); // right edge faces the other way
+                }
+            }
+            Debug.Log($"[Map Tiles] {w.name}: wall {c1 - c0}x{r1 - r0} tiles");
+        }
+
+        // switch the old blocks off (kept in the scene so nothing is lost)
+        foreach (var sr in floors) { Undo.RecordObject(sr.gameObject, "Convert blocks to tiles"); sr.gameObject.SetActive(false); }
+        foreach (var sr in walls) { Undo.RecordObject(sr.gameObject, "Convert blocks to tiles"); sr.gameObject.SetActive(false); }
+
+        EditorSceneManager.MarkSceneDirty(map.gameObject.scene);
+        Selection.activeGameObject = map.gameObject;
+        Debug.Log($"[Map Tiles] Converted {floors.Count} floors and {walls.Count} walls into tiles (biggest height change {maxShift:0.00} units). " +
+                  "Old blocks are switched off - delete them once you're happy. Remember to save the scene.");
+    }
+
+    static void ColumnRange(Bounds b, float ox, out int c0, out int c1)
+    {
+        c0 = Mathf.RoundToInt((b.min.x - ox) / CellSize);
+        c1 = Mathf.RoundToInt((b.max.x - ox) / CellSize);
+        if (c1 <= c0) c1 = c0 + 1;
+    }
+
+    // Grid offset in [0, CellSize) that puts the given values closest to grid lines (smallest worst-case error).
+    static float BestOffset(List<float> values)
+    {
+        if (values.Count == 0) return 0f;
+        float best = 0f, bestErr = float.MaxValue;
+        for (float o = 0f; o < CellSize; o += 0.01f)
+        {
+            float worst = 0f, sum = 0f;
+            foreach (float v in values)
+            {
+                float d = Mathf.Abs(v - o - Mathf.Round((v - o) / CellSize) * CellSize);
+                worst = Mathf.Max(worst, d);
+                sum += d;
+            }
+            float err = worst * 100f + sum; // mostly the worst case, ties broken by the average
+            if (err < bestErr) { bestErr = err; best = o; }
+        }
+        return best;
+    }
+
+    // Loads Assets/Tiles/<name>.asset, or makes it from the sprite if it's missing.
+    static Tile GetTile(string name, string spriteFile, Tile.ColliderType collider)
+    {
+        string path = $"{TileFolder}/{name}.asset";
+        var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
+        if (tile != null) return tile;
+
+        var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteFolder}/{spriteFile}.png");
+        if (sprite == null) return null;
+
+        EnsureFolder(TileFolder);
+        tile = ScriptableObject.CreateInstance<Tile>();
+        tile.sprite = sprite;
+        tile.colliderType = collider;
+        AssetDatabase.CreateAsset(tile, path);
+        return tile;
+    }
+
+    // Finds "Map Grid/Map Tilemap" in the open scene, or creates it with collision set up.
+    static Tilemap CreateMapTilemap(Vector3 gridPosition)
+    {
+        var existing = GameObject.Find("Map Grid/Map Tilemap");
+        if (existing != null && existing.GetComponent<Tilemap>() != null)
+        {
+            Undo.RecordObject(existing.transform.parent, "Move map grid");
+            existing.transform.parent.position = gridPosition;
+            return existing.GetComponent<Tilemap>();
+        }
+
         var gridGO = new GameObject("Map Grid");
         Undo.RegisterCreatedObjectUndo(gridGO, "Create Map Tilemap");
+        gridGO.transform.position = gridPosition;
         var grid = gridGO.AddComponent<Grid>();
         grid.cellSize = new Vector3(CellSize, CellSize, 0f);
 
@@ -138,8 +305,7 @@ public static class Map_tiles_tool
         var tilemapCollider = mapGO.AddComponent<TilemapCollider2D>();
         tilemapCollider.compositeOperation = Collider2D.CompositeOperation.Merge;
 
-        Selection.activeGameObject = mapGO;
-        Debug.Log("[Map Tiles] Created 'Map Grid/Map Tilemap'. Open Window > 2D > Tile Palette, choose 'Map Tiles' and paint.");
+        return mapGO.GetComponent<Tilemap>();
     }
 
     static System.Type FindType(string fullName)
