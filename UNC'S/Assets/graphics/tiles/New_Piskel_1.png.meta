@@ -98,7 +98,11 @@ TextureImporter:
     sprites: []
     outline: []
     customData: 
-    physicsShape: []
+    physicsShape:
+    - - {x: -32, y: 6}
+      - {x: -32, y: -32}
+      - {x: 32, y: -32}
+      - {x: 32, y: 6}
     bones: []
     spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
