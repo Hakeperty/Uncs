@@ -17,6 +17,10 @@ public class Portal : MonoBehaviour
     public float exitDistance = 3f;      // how far out from the portal the player appears
     public float exitHeight = 2.5f;      // player spawn height above the portal's base
 
+    [Header("Portal position (world units)")]
+    public float portalX = 0f;            // world X where the portal sits
+    public float portalY = 0f;            // world Y where the portal sits (ground snap can still adjust it)
+
     [Header("Open / closed")]
     public bool startsOpen = false;      // end portals wait for a Globbob; start portals are always open
     public Color closedTint = new Color(0.25f, 0.25f, 0.3f, 0.45f); // used until there's closed-portal art
@@ -37,6 +41,7 @@ public class Portal : MonoBehaviour
 
     void Start()
     {
+        transform.position = new Vector3(portalX, portalY, transform.position.z);
         if (snapToGround) SnapToGround();
 
         anim = GetComponent<Sprite_animator>();
