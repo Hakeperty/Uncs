@@ -151,14 +151,14 @@ Rigidbody2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3618237104740077649}
-  m_BodyType: 0
+  m_BodyType: 1
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 50
+  m_GravityScale: 0
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -179,13 +179,19 @@ MonoBehaviour:
   m_GameObject: {fileID: 3618237104740077649}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 402de98dffde13b4b9bb0e775bd921af, type: 3}
+  m_Script: {fileID: 11500000, guid: 4f7bd28bf90a4c36a43b07a0dee37739, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: '::'
-  Player: {fileID: 0}
-  rb: {fileID: 5652696827990401015}
-  stride: 0.5
-  enemyType: 1
+  m_EditorClassIdentifier: Assembly-CSharp::Ghost_behaviour
+  speed: 7
+  returnSpeed: 4
+  noticeRange: 30
+  giveUpRange: 55
+  bobHeight: 1.2
+  bobSpeed: 2.5
+  solidTime: 3
+  fadedTime: 1.5
+  fadeSpeed: 6
+  fadedAlpha: 0.25
 --- !u!114 &6420302467489743867
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -215,7 +221,7 @@ MonoBehaviour:
   bodyPixelHeight: 59
   footPixel: 4
   sizeMultiplier: 1
-  artFacesRight: 1
+  artFacesRight: 0
   sortingOrder: 5
 --- !u!114 &5011655828112051727
 MonoBehaviour:
