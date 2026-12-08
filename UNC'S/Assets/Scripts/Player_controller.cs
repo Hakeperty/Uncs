@@ -94,6 +94,7 @@ public class Player_controller : MonoBehaviour
             {
                 // game over - deactivate the player or reload the level here
                 Debug.Log("Player is out of hearts!");
+                hearts.TakeDamage(1);
             }
         }
     }
@@ -202,6 +203,11 @@ public class Player_controller : MonoBehaviour
         bool kickPressed = keyboard != null && (keyboard.kKey.wasPressedThisFrame
             || keyboard.leftShiftKey.wasPressedThisFrame);
         if (kickPressed) DoKick();
+
+        if (hearts.currentHearts == 0)
+        {
+            GameObject.Destroy(gameObject);
+        }
     }
 
     void DoKick()
