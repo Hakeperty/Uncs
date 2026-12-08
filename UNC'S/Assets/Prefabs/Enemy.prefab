@@ -158,7 +158,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 50
+  m_GravityScale: 8
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -181,10 +181,15 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 402de98dffde13b4b9bb0e775bd921af, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: '::'
+  m_EditorClassIdentifier: Assembly-CSharp::Enemy_behaviour
+  walkSpeed: 10
+  startDirection: 1
+  gravityScale: 8
+  edgeCheckDepth: 1.5
+  wallCheckDistance: 0.3
+  turnCooldown: 0.2
   Player: {fileID: 0}
-  rb: {fileID: 5652696827990401015}
-  stride: 0.5
+  rb: {fileID: 0}
   enemyType: 1
 --- !u!114 &8448314715942939800
 MonoBehaviour:
