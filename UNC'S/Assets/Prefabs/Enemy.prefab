@@ -141,7 +141,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.9344519, y: 0.96484625}
+  m_Size: {x: 0.654, y: 0.675}
   m_EdgeRadius: 0
 --- !u!50 &5652696827990401015
 Rigidbody2D:
@@ -219,7 +219,7 @@ MonoBehaviour:
   cellPixels: 64
   bodyPixelHeight: 45
   footPixel: 14
-  sizeMultiplier: 1
+  sizeMultiplier: 1.43
   artFacesRight: 1
   sortingOrder: 5
 --- !u!114 &7532854790422010535

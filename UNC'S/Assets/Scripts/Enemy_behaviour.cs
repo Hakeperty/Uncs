@@ -3,6 +3,8 @@ using UnityEngine;
 // Level 1 enemy: walks back and forth with real physics, like a goomba.
 // It turns around when it reaches the edge of a platform, bumps into a wall,
 // hits an EnemyWall marker, or runs into another enemy.
+// EnemyWalls are triggers (the player walks straight through them); enemies still
+// see and turn at them via raycasts and trigger contacts below.
 [RequireComponent(typeof(Rigidbody2D))]
 public class Enemy_behaviour : MonoBehaviour
 {
@@ -85,12 +87,14 @@ public class Enemy_behaviour : MonoBehaviour
 
     bool IsSolid(Vector2 from, Vector2 dir, float distance)
     {
-        int count = Physics2D.Raycast(from, dir, new ContactFilter2D { useTriggers = false }, hits, distance);
+        // triggers included so we see EnemyWall markers; everything else trigger-ish is ignored below
+        int count = Physics2D.Raycast(from, dir, new ContactFilter2D { useTriggers = true }, hits, distance);
         for (int i = 0; i < count; i++)
         {
             Collider2D other = hits[i].collider;
             if (other == null || other.attachedRigidbody == rb) continue; // ignore ourselves
             if (other.CompareTag("Player")) continue;                     // walk into the player, don't turn
+            if (other.isTrigger && !other.CompareTag("EnemyWall")) continue; // portals/globbob/etc. are not walls or floor
             return true;
         }
         return false;
@@ -103,5 +107,12 @@ public class Enemy_behaviour : MonoBehaviour
         {
             if (turnTimer <= 0f) Turn();
         }
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        // EnemyWalls are triggers now, so bumping one shows up here instead of in OnCollisionEnter2D.
+        // (Enter only - staying inside would flip-flop us; the raycasts handle that.)
+        if (other != null && other.CompareTag("EnemyWall") && turnTimer <= 0f) Turn();
     }
 }

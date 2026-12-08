@@ -8,7 +8,8 @@ using UnityEngine.SceneManagement;
 //    (spawn effect played backwards) and the next level loads.
 //    Closed look: plays a "closed" clip if the Sprite_animator has one, otherwise the portal
 //    is shown dark and see-through until it opens.
-// Both portals drop onto the ground below them, so they stay put even if the floor under them moves.
+// A portal stays exactly where it is placed in the scene (its art/visual is a child, so it always
+// moves with it). With ground snap on it only drops onto the floor right below it.
 [RequireComponent(typeof(BoxCollider2D))]
 public class Portal : MonoBehaviour
 {
@@ -16,10 +17,6 @@ public class Portal : MonoBehaviour
     public int facing = 1;               // side the green glow is on: 1 = right, -1 = left
     public float exitDistance = 3f;      // how far out from the portal the player appears
     public float exitHeight = 2.5f;      // player spawn height above the portal's base
-
-    [Header("Portal position (world units)")]
-    public float portalX = 0f;            // world X where the portal sits
-    public float portalY = 0f;            // world Y where the portal sits (ground snap can still adjust it)
 
     [Header("Open / closed")]
     public bool startsOpen = false;      // end portals wait for a Globbob; start portals are always open
@@ -41,7 +38,8 @@ public class Portal : MonoBehaviour
 
     void Start()
     {
-        transform.position = new Vector3(portalX, portalY, transform.position.z);
+        // no position override: the portal (and its visual/shadow child) stays where it was placed.
+        // Ground snap only drops it onto the floor directly below, never sideways.
         if (snapToGround) SnapToGround();
 
         anim = GetComponent<Sprite_animator>();
