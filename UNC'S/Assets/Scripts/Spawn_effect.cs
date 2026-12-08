@@ -109,6 +109,39 @@ public class Spawn_effect : MonoBehaviour
         Destroy(go);
     }
 
+    // The reverse: the character gets sucked into the effect (used by the end portal).
+    // Freezes it, plays the effect backwards, hides it partway, then calls onDone.
+    public IEnumerator PlayExit(System.Action onDone)
+    {
+        foreach (var bh in disableWhileSpawning) if (bh != null) bh.enabled = false;
+        if (rb != null) { rb.linearVelocity = Vector2.zero; rb.simulated = false; }
+
+        var go = new GameObject("ExitEffect");
+        go.transform.SetParent(transform, false);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sortingOrder = sortingOrder;
+        if (anim != null && anim.Visual != null)
+        {
+            sr.sortingLayerID = anim.Visual.sortingLayerID;
+            go.transform.localPosition = anim.Visual.transform.localPosition;
+            go.transform.localScale = anim.Visual.transform.localScale * sizeMultiplier;
+        }
+
+        int cols = Mathf.Max(1, sheet.width / cellPixels);
+        float frameTime = 1f / Mathf.Max(1f, fps);
+        for (int i = frameCount - 1; i >= 0; i--)
+        {
+            int col = i % cols, row = i / cols;
+            var rect = new Rect(col * cellPixels, sheet.height - (row + 1) * cellPixels, cellPixels, cellPixels);
+            sr.sprite = Sprite.Create(sheet, rect, new Vector2(0.5f, 0f), cellPixels, 0, SpriteMeshType.FullRect);
+            if (i == revealFrame && anim != null) anim.SetVisible(false);
+            yield return new WaitForSeconds(frameTime);
+        }
+        if (anim != null) anim.SetVisible(false);
+        Destroy(go);
+        onDone?.Invoke();
+    }
+
     void Unfreeze()
     {
         if (!IsSpawning) return;
