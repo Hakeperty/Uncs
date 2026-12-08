@@ -1508,6 +1508,7 @@ GameObject:
   - component: {fileID: 960102693}
   - component: {fileID: 960102692}
   - component: {fileID: 960102694}
+  - component: {fileID: 960102695}
   m_Layer: 0
   m_Name: Manager_obj
   m_TagString: Untagged
@@ -1560,6 +1561,23 @@ MonoBehaviour:
   maxHearts: 3
   currentHearts: 3
   invincibilityTime: 1
+--- !u!114 &960102695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960102691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 643324ff11b3430aa471b16faef72996, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Heart_UI
+  heartSprite: {fileID: -205270267638800340, guid: cafe4223539958545865728c24eece09, type: 3}
+  lostHeartSprite: {fileID: 8770636143936024278, guid: a34cd469a52c19b43b9ef5a55d11ae83, type: 3}
+  iconSize: 64
+  spacing: 8
+  margin: {x: 24, y: 24}
 --- !u!4 &1015767835 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 728815321706224714, guid: 042272e22c78dbb43acd2651434174b0, type: 3}
