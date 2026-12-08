@@ -2866,7 +2866,7 @@ Transform:
   m_GameObject: {fileID: 1740693039}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 137.7, y: -3.5, z: 0}
+  m_LocalPosition: {x: 137.58, y: -8.15, z: 0}
   m_LocalScale: {x: 1.7504861, y: 7.0456023, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3944,12 +3944,16 @@ PrefabInstance:
       value: EnemyWall (1)
       objectReference: {fileID: 0}
     - target: {fileID: 6563293323182415529, guid: 23dcb07ed8a97fc41802bc93e2ef5482, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5852605
+      objectReference: {fileID: 0}
+    - target: {fileID: 6563293323182415529, guid: 23dcb07ed8a97fc41802bc93e2ef5482, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 93.9
+      value: 93.8
       objectReference: {fileID: 0}
     - target: {fileID: 6563293323182415529, guid: 23dcb07ed8a97fc41802bc93e2ef5482, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -4.6
+      value: -6.07
       objectReference: {fileID: 0}
     - target: {fileID: 6563293323182415529, guid: 23dcb07ed8a97fc41802bc93e2ef5482, type: 3}
       propertyPath: m_LocalPosition.z
