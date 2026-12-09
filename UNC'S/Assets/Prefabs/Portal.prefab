@@ -100,6 +100,13 @@ MonoBehaviour:
     fps: 8
     loop: 1
     cellPixels: 400
+  - name: closed
+    sheet: {fileID: 2800000, guid: ba00eaeea15e91146a0bd8bb7f37273a, type: 3}
+    startFrame: 0
+    frameCount: 1
+    fps: 1
+    loop: 1
+    cellPixels: 400
   cellPixels: 400
   bodyPixelHeight: 324
   footPixel: 20
