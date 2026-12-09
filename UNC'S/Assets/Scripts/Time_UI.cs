@@ -27,6 +27,7 @@ public class Time_UI : MonoBehaviour
     private RectTransform textRect;
     private Image panelImage;
     private Time_manger timer;
+    private GameObject canvasGO;
     private int lastShown = -1;
     private bool lowState;
 
@@ -34,6 +35,15 @@ public class Time_UI : MonoBehaviour
     {
         BuildCanvas();
         timer = FindAnyObjectByType<Time_manger>();
+    }
+
+    // Hide the whole timer HUD when the player dies so it doesn't sit on top of GAME OVER.
+    void OnEnable()  { Heart_manager.OnGameOver += HideUI; }
+    void OnDestroy() { Heart_manager.OnGameOver -= HideUI; }
+
+    void HideUI()
+    {
+        if (canvasGO != null) canvasGO.SetActive(false);
     }
 
     void Update()
@@ -67,7 +77,7 @@ public class Time_UI : MonoBehaviour
 
     void BuildCanvas()
     {
-        var canvasGO = new GameObject("Time_UI_Canvas", typeof(Canvas), typeof(CanvasScaler));
+        canvasGO = new GameObject("Time_UI_Canvas", typeof(Canvas), typeof(CanvasScaler));
         canvasGO.transform.SetParent(transform, false);
 
         var canvas = canvasGO.GetComponent<Canvas>();
