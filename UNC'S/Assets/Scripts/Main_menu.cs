@@ -6,11 +6,25 @@ public class Main_menu : MonoBehaviour
 {
     public GameObject menu;
     public GameObject credits;
+    public GameObject gameOver;
+    public string currentScene;
 
     private void Start()
     {
         menu.SetActive(true);
         credits.SetActive(false);
+        gameObject.SetActive(false);
+    }
+
+    // reloads the current scene to restart level
+    public void ReloadLevel()
+    {
+        SceneManager.LoadScene(currentScene);
+    }
+
+    public void GameOver()
+    {
+        gameOver.SetActive(true);
     }
 
     public void ExitGame()
@@ -30,6 +44,11 @@ public class Main_menu : MonoBehaviour
     {
         credits.SetActive(false);
         menu.SetActive(true);
+    }
+
+    public void EnterMainMenu()
+    {
+        SceneManager.LoadScene("MainMenu");
     }
 
     // Switches to first level (SampleScene)

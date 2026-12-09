@@ -31,6 +31,8 @@ public class Player_controller : MonoBehaviour
     private Rigidbody2D rb;
     private Heart_manager hearts;
     private Sprite_animator anim;
+    public Main_menu menu;
+    public GameObject player;
     private readonly HashSet<GameObject> floorContacts = new HashSet<GameObject>();
     int facing = 1;           // last move direction, kicks go this way
     float coyoteCounter;      // coyote time countdown
@@ -64,6 +66,7 @@ public class Player_controller : MonoBehaviour
     {
         // Calls TimeUp when out of 300 seconds.
         Time_manger.OnTimeUp -= HandleTimeUp;
+        menu.GameOver();
     }
 
     private void OnEnable()
@@ -228,7 +231,7 @@ public class Player_controller : MonoBehaviour
         // DEATH
         if (hearts != null && hearts.currentHearts == 0)
         {
-            GameObject.Destroy(gameObject);
+            GameObject.Destroy(player);
         }
     }
 
