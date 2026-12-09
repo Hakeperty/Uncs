@@ -99,7 +99,7 @@ public class Player_controller : MonoBehaviour
         // mid-kick we're the danger, not the player
         if (kickTimer > 0f && collision.gameObject.CompareTag("Enemy"))
         {
-            Destroy(collision.gameObject);
+            Enemy_drops.Kill(collision.gameObject); // counts the kill and spills coins
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce * 0.7f); // bounce off the kick
             return;
         }
@@ -125,6 +125,32 @@ public class Player_controller : MonoBehaviour
     }
 
   
+    // While a kick is active, anything tagged Enemy overlapping the player dies.
+    // OnCollisionEnter2D only fires once per contact pair, so a kick that starts while
+    // already touching an enemy (or a fast pass-through) would never register there.
+    private readonly Collider2D[] kickOverlapResults = new Collider2D[8];
+
+    void KillTouchedEnemies()
+    {
+        if (rb == null) return;
+        var sr = GetComponent<SpriteRenderer>();
+        if (sr == null) return;
+
+        Bounds b = sr.bounds;
+        // stretch the box a bit toward the facing direction so kicks connect just before touching
+        float reach = 0.35f;
+        Vector2 center = (Vector2)b.center + new Vector2(facing * reach * 0.5f, 0f);
+        Vector2 size = (Vector2)b.size + new Vector2(reach, 0f);
+
+        int count = Physics2D.OverlapBoxNonAlloc(center, size, 0f, kickOverlapResults);
+        for (int i = 0; i < count; i++)
+        {
+            Collider2D other = kickOverlapResults[i];
+            if (other == null) continue;
+            if (other.CompareTag("Enemy")) Enemy_drops.Kill(other.gameObject);
+        }
+    }
+
     private bool IsFloorContact(Collision2D collision)
     {
         if (rb == null) return false;
@@ -163,6 +189,7 @@ public class Player_controller : MonoBehaviour
             // dashes during kick
             kickTimer -= Time.fixedDeltaTime;
             vx = facing * kickForce;
+            KillTouchedEnemies(); // overlap check: collision-enter alone misses kicks that start while already touching an enemy
         }
         else if (input != 0f)
         {

@@ -25,7 +25,14 @@ public class Main_menu : MonoBehaviour
     {
         // guard: this can fire from Player_controller.OnDisable during scene teardown,
         // when the game-over panel may already be destroyed (MissingReferenceException crash)
-        if (gameOver != null) gameOver.SetActive(true);
+        if (gameOver == null) return;
+
+        gameOver.SetActive(true);
+
+        // Build the run summary once (coins / enemies / time) and refresh its numbers.
+        var stats = gameOver.GetComponent<GameOver_stats>();
+        if (stats == null) stats = gameOver.AddComponent<GameOver_stats>();
+        stats.Refresh();
     }
 
     public void ExitGame()

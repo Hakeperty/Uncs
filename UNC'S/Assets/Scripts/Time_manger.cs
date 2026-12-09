@@ -17,6 +17,16 @@ public class Time_manger : MonoBehaviour
         isRunning = true;
     }
 
+    // Freeze the clock the moment the player dies, so it doesn't keep ticking
+    // behind the game over screen.
+    void OnEnable()  { Heart_manager.OnGameOver += StopForGameOver; }
+    void OnDisable() { Heart_manager.OnGameOver -= StopForGameOver; }
+
+    void StopForGameOver()
+    {
+        isRunning = false;
+    }
+
     void Update()
     {
         if (!isRunning) return;

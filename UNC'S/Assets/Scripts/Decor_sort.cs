@@ -74,7 +74,7 @@ public class Decor_sort : MonoBehaviour
                 break;
         }
 
-        // safeguard: never go below the background layer (typically -1 or lower in scene)
+        // safeguard: never go below the background layer (typically -1 or lower in scene)/
         // if the background is at -1, clamp extras to >= 0 so they don't hide it
         if (order < 0 && playerOrder >= 0) order = 0;
 
