@@ -11,9 +11,8 @@ public class Main_menu : MonoBehaviour
 
     private void Start()
     {
-        menu.SetActive(true);
-        credits.SetActive(false);
-        gameObject.SetActive(false);
+        if (menu != null) menu.SetActive(true);
+        if (credits != null) credits.SetActive(false);
     }
 
     // reloads the current scene to restart level
@@ -29,8 +28,12 @@ public class Main_menu : MonoBehaviour
 
     public void ExitGame()
     {
-        Application.Quit();
         Debug.Log("quit!");
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     // Switches to credit screen

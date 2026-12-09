@@ -129,6 +129,6 @@ public class Portal : MonoBehaviour
 
         int next = SceneManager.GetActiveScene().buildIndex + 1;
         if (next < SceneManager.sceneCountInBuildSettings) SceneManager.LoadScene(next);
-        else SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); // last level: play it again
+        else SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); // last level: play it again 
     }
 }
