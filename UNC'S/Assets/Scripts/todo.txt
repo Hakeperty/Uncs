@@ -1,0 +1,6 @@
+DONE: Main Menu script
+
+TODO:
+idle animation?
+Fix EVERYTHING WITH THE MAP.
+Potentially clean up the existing working codebase.

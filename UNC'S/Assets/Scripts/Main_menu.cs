@@ -19,6 +19,7 @@ public class Main_menu : MonoBehaviour
         Debug.Log("quit!");
     }
 
+    // Switches to credit screen
     public void Credits()
     {
         credits.SetActive(true);
@@ -31,6 +32,7 @@ public class Main_menu : MonoBehaviour
         menu.SetActive(true);
     }
 
+    // Switches to first level (SampleScene)
     public void Play()
     {
         SceneManager.LoadScene("SampleScene");
