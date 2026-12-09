@@ -9,6 +9,7 @@ public class Player_controller : MonoBehaviour
     public float speed = 8f;        // top run speed
     public float accel = 80f;       // how snappy you get up to speed (rayman style)
     public float drag = 60f;        // quick slide to a stop when you let go
+    public float sprint = 12f;
 
     [Header("Jump")]
     public float jumpForce = 13f;
@@ -41,8 +42,8 @@ public class Player_controller : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        rb = GetComponent<Rigidbody2D>(); //Gets rigidbody component
-        hearts = FindAnyObjectByType<Heart_manager>(); //finds the heart manager in the scene
+        rb = GetComponent<Rigidbody2D>(); // Finds rigidbody
+        hearts = FindAnyObjectByType<Heart_manager>(); // finds heart managaer
         anim = GetComponent<Sprite_animator>(); // sprite sheet animations (idle/run/air/kick/jumpkick)
 
         if (kickObject == null)
@@ -61,7 +62,7 @@ public class Player_controller : MonoBehaviour
 
     private void OnDisable()
     {
-        // unsubscribe from static events so we don't leak references (also runs while frozen by Spawn_effect)
+        // Calls TimeUp when out of 300 seconds.
         Time_manger.OnTimeUp -= HandleTimeUp;
     }
 
@@ -72,12 +73,11 @@ public class Player_controller : MonoBehaviour
 
     private void HandleTimeUp()
     {
-        // running out of time kills you outright, no matter how many hearts are left
         Debug.Log("Player died from TIME UP!");
         if (hearts != null) hearts.Kill();
     }
 
-    // Call this when the player touches an enemy/hazard (e.g. via a collision trigger)
+    // TODO Enemy-Player collission
     private void OnCollisionEnter2D(Collision2D collision)
     {
         // grounded state comes from real physics contacts, not raycasts
@@ -137,6 +137,7 @@ public class Player_controller : MonoBehaviour
         return false;
     }
 
+    // horizontal movement
     private void FixedUpdate()
     {
         float input = 0f;
@@ -149,14 +150,14 @@ public class Player_controller : MonoBehaviour
             if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) input += 1f;
         }
 
-        // rayman feel: snap toward target speed, slide to a stop fast when idle
+        // accel and deaccel
         float vx = rb.linearVelocity.x;
 
         if (input != 0f) facing = input > 0 ? 1 : -1;
 
         if (kickTimer > 0f)
         {
-            // during a kick you're committed, full burst speed
+            // dashes during kick
             kickTimer -= Time.fixedDeltaTime;
             vx = facing * kickForce;
         }
@@ -214,8 +215,7 @@ public class Player_controller : MonoBehaviour
         }
 
         // kick / kick jump
-        bool kickPressed = keyboard != null && (keyboard.kKey.wasPressedThisFrame
-            || keyboard.leftShiftKey.wasPressedThisFrame);
+        bool kickPressed = keyboard != null && (keyboard.eKey.wasPressedThisFrame);
         if (kickPressed) DoKick();
 
         // F = flip off. Holding F keeps the pose up.
@@ -224,6 +224,8 @@ public class Player_controller : MonoBehaviour
 
         UpdateAnimation(grounded);
 
+
+        // DEATH
         if (hearts != null && hearts.currentHearts == 0)
         {
             GameObject.Destroy(gameObject);
@@ -257,10 +259,11 @@ public class Player_controller : MonoBehaviour
             anim.Play(grounded ? "kick" : "jumpkick", true);
         }
 
-        //把小腳露出來一下下 
+        //[CHINESE HYPERLINK]
         if (kickObject != null && !kickObject.activeSelf) StartCoroutine(FlashKick());
     }
 
+    // Makes kick disappear after some time.
     IEnumerator FlashKick()
     {
         kickObject.SetActive(true);
@@ -290,8 +293,7 @@ public class Player_controller : MonoBehaviour
 
     bool CheckGround()
     {
-        // true only while we're physically touching a floor object (see Enter/Exit),
-        // so coyote time and the kick jump only refresh on a real landing.
+        // true only while physically touching a floor object, coyote time and kick jump refresh on a landing.
         return floorContacts.Count > 0;
     }
 }
