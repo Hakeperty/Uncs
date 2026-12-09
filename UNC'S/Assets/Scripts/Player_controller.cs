@@ -28,6 +28,10 @@ public class Player_controller : MonoBehaviour
     public float blinkRate = 12f;   // how fast the player blinks while invincible after a hit
     public float flipTime = 0.8f;   // how long the F "flip off" pose stays up (longer if you hold F)
 
+    [Header("Fall death")]
+    public bool fallDeathEnabled = true;
+    public float fallBarrierY = -192f; // player dies once they fall below this world Y
+
     private Rigidbody2D rb;
     private Heart_manager hearts;
     private Sprite_animator anim;
@@ -254,6 +258,12 @@ public class Player_controller : MonoBehaviour
 
         UpdateAnimation(grounded);
 
+        // Fall death: kill the player once they drop below the barrier (falling into a pit / off the level).
+        if (fallDeathEnabled && hearts != null && hearts.currentHearts > 0 && rb.position.y < fallBarrierY)
+        {
+            Debug.Log("Player fell below the death barrier at Y=" + fallBarrierY);
+            hearts.Kill(); // fires OnGameOver -> timer stops, game over screen shows
+        }
 
         // DEATH
         if (hearts != null && hearts.currentHearts == 0)

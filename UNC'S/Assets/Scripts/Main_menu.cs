@@ -11,6 +11,15 @@ public class Main_menu : MonoBehaviour
 
     private void Start()
     {
+        // A fresh run starts every time SampleScene loads (including RESTART): clear the
+        // per-run counters so the game-over summary only ever shows the current run.
+        // Guarded by scene name so mid-run level transitions (Lvl 2) keep their totals.
+        if (SceneManager.GetActiveScene().name == "SampleScene")
+        {
+            Coin_manager.Reset();
+            Enemy_drops.Reset();
+        }
+
         if (menu != null) menu.SetActive(true);
         if (credits != null) credits.SetActive(false);
     }

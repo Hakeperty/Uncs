@@ -8,6 +8,12 @@ public static class Enemy_drops
     // Total enemies defeated this play session (shown on the game over screen).
     public static int Defeated { get; private set; }
 
+    // Call on a full game restart if you want the count to go back to zero
+    public static void Reset()
+    {
+        Defeated = 0;
+    }
+
     // Drops
     public const int MinCoins = 1;
     public const int MaxCoins = 3;

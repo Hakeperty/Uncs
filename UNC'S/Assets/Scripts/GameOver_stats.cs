@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,9 +9,15 @@ using UnityEngine.UI;
 public class GameOver_stats : MonoBehaviour
 {
     [Header("Layout")]
-    public Vector2 anchoredPosition = new Vector2(0f, 40f); // distance from the bottom of the screen
     public Vector2 panelSize = new Vector2(440f, 190f);
     public float padding = 16f;
+
+    [Header("Button layout")]
+    // Vertical gap between the stacked rows (GAME OVER title / Restart / Main Menu /
+    // summary plate) and the smallest uniform scale allowed when the window is too
+    // short to fit the whole column at full size.
+    public float stackGap = 14f;
+    public float minStackScale = 0.5f;
 
     [Header("Text")]
     public int headerFontSize = 26;
@@ -20,6 +27,9 @@ public class GameOver_stats : MonoBehaviour
     public Color panelColor = new Color(0.05f, 0.05f, 0.12f, 0.85f);   // dark navy
 
     private Text bodyText;
+    private RectTransform stackRoot;      // invisible parent that stacks + scales the rows together
+    private List<RectTransform> stackRows; // title / Restart / MainMenu / summary plate, top to bottom
+    private RectTransform plateRect;
 
     void Awake()
     {
@@ -35,6 +45,8 @@ public class GameOver_stats : MonoBehaviour
     public void Refresh()
     {
         if (bodyText == null) return;
+
+        LayoutStack();
 
         var timer = FindAnyObjectByType<Time_manger>();
         int timeLeft = timer != null ? Mathf.Max(0, Mathf.CeilToInt(timer.currentTime)) : 0;
@@ -56,10 +68,10 @@ public class GameOver_stats : MonoBehaviour
         var panelGO = new GameObject("Run Summary", typeof(RectTransform), typeof(Image));
         var rect = panelGO.GetComponent<RectTransform>();
         rect.SetParent(transform, false);
-        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f); // bottom-center
-        rect.pivot = new Vector2(0.5f, 0f);
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f); // centred; stacked by LayoutStack()
+        rect.pivot = new Vector2(0.5f, 0.5f);
         rect.sizeDelta = panelSize;
-        rect.anchoredPosition = anchoredPosition;
+        plateRect = rect;
 
         var bg = panelGO.GetComponent<Image>();
         bg.sprite = MakeRoundedSprite();
@@ -81,6 +93,80 @@ public class GameOver_stats : MonoBehaviour
         bodyText.lineSpacing = 1.25f;
         bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
         bodyText.verticalOverflow = VerticalWrapMode.Overflow;
+    }
+
+    // Stacks the GAME OVER title, the Restart / Main Menu buttons and the summary plate
+    // into one vertical column centred on screen. The whole column is scaled down
+    // uniformly when the window is too short to fit it at full size, so the four rows
+    // always read top-to-bottom without overlapping. Idempotent: positions are absolute,
+    // never cumulative, so calling it on every refresh is safe.
+    void LayoutStack()
+    {
+        EnsureStackRoot();
+
+        var root = transform as RectTransform;
+        float h = root != null ? root.rect.height : 0f;
+        if (h < 1f) h = Screen.height; // panel was still inactive when Awake ran
+
+        if (stackRows == null) CollectStackRows();
+
+        float total = -stackGap;
+        foreach (var rt in stackRows) total += rt.sizeDelta.y + stackGap;
+        if (total <= 0f) return;
+
+        float scale = Mathf.Clamp(h / total, minStackScale, 1f);
+        stackRoot.localScale = new Vector3(scale, scale, 1f);
+
+        // Walk the column from its top edge downwards in unscaled stack units.
+        float y = total * 0.5f;
+        foreach (var rt in stackRows)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            y -= rt.sizeDelta.y * 0.5f;
+            rt.anchoredPosition = new Vector2(0f, y);
+            y -= rt.sizeDelta.y * 0.5f + stackGap;
+        }
+    }
+
+    // Creates the invisible parent that holds the stacked rows and scales them together.
+    void EnsureStackRoot()
+    {
+        if (stackRoot != null) return;
+
+        var go = new GameObject("GameOver Stack", typeof(RectTransform));
+        go.transform.SetParent(transform, false);
+
+        var rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = Vector2.zero;
+        stackRoot = rt;
+    }
+
+    // Grabs the scene's title sprite and buttons once (while they are still direct
+    // children of this canvas) and moves them under the stack root.
+    void CollectStackRows()
+    {
+        stackRows = new List<RectTransform>();
+        AddRow("RawImage");   // GAME OVER title sprite
+        AddRow("Restart");
+        AddRow("MainMenu");
+
+        if (plateRect != null)
+        {
+            plateRect.SetParent(stackRoot, false);
+            stackRows.Add(plateRect);
+        }
+    }
+
+    void AddRow(string childName)
+    {
+        var rt = transform.Find(childName) as RectTransform;
+        if (rt == null) return;
+
+        rt.SetParent(stackRoot, false);
+        stackRows.Add(rt);
     }
 
     Text MakeText(Transform parent, string name, string contents, int fontSize, Color color)
