@@ -183,16 +183,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ghost_behaviour
   chaseArea: {fileID: 0}
-  speed: 7
-  returnSpeed: 4
-  noticeRange: 40
-  giveUpRange: 55
+  speed: 5
+  returnSpeed: 3
+  noticeRange: 30
+  giveUpRange: 45
   bobHeight: 1.2
   bobSpeed: 2.5
-  solidTime: 3
-  fadedTime: 1.5
+  solidTime: 2.5
+  fadedTime: 2
   fadeSpeed: 6
-  fadedAlpha: 0.25
+  fadedAlpha: 0.4
 --- !u!114 &6420302467489743867
 MonoBehaviour:
   m_ObjectHideFlags: 0

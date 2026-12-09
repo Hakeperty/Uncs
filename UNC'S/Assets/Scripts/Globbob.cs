@@ -31,7 +31,7 @@ public class Globbob : MonoBehaviour
         if (portalToOpen != null) portalToOpen.Open();
         else
         {
-            foreach (var p in FindObjectsByType<Portal>(FindObjectsSortMode.None))
+            foreach (var p in FindObjectsByType<Portal>())
                 if (!p.isStartPortal) p.Open();
         }
 
