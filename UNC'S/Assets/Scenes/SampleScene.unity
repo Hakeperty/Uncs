@@ -457,6 +457,7 @@ GameObject:
   m_Component:
   - component: {fileID: 239244353}
   - component: {fileID: 239244354}
+  - component: {fileID: 7136249815208833117}
   m_Layer: 0
   m_Name: background_profilvecka_2026_0
   m_TagString: Untagged
@@ -528,7 +529,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -646115485655480110, guid: 88c38236d7669784f907a906d9f1dac5, type: 3}
+  m_Sprite: {fileID: -3184453945714365319, guid: 0a348535f61e2c3409458167d247211e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -2137,6 +2138,8 @@ GameObject:
   - component: {fileID: 960102692}
   - component: {fileID: 960102694}
   - component: {fileID: 960102695}
+  - component: {fileID: 960102696}
+  - component: {fileID: 960102697}
   m_Layer: 0
   m_Name: Manager_obj
   m_TagString: Untagged
@@ -2206,6 +2209,46 @@ MonoBehaviour:
   iconSize: 64
   spacing: 8
   margin: {x: 24, y: 24}
+--- !u!114 &960102696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960102691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69f5e686514f4ca4b3b3e51a8fb8c7af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Coin_UI
+  coinSprite: {fileID: -7851851914701883017, guid: 100519fa607036344a44352a6361d78a, type: 3}
+  iconSize: 48
+  fontSize: 48
+  margin: {x: 24, y: 24}
+--- !u!114 &960102697
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960102691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45c678e93e67a784a9a97c8333c82f6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Time_UI
+  fontSize: 56
+  offsetY: 18
+  normalColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  lowTimeColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  lowTimeThreshold: 30
+  showPanel: 1
+  panelColor: {r: 0.05, g: 0.05, b: 0.12, a: 0.75}
+  panelPaddingX: 36
+  panelPaddingY: 14
+  pulseWhenLow: 1
+  pulseSpeed: 6
+  pulseAmount: 0.15
 --- !u!4 &1015767835 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 728815321706224714, guid: 042272e22c78dbb43acd2651434174b0, type: 3}
@@ -2981,6 +3024,63 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1001 &1221020692
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1589476321, guid: 7cb2f1f33ef3480caf67f60673696d6c, type: 3}
+      propertyPath: m_Name
+      value: Coin
+      objectReference: {fileID: 0}
+    - target: {fileID: 1589476322, guid: 7cb2f1f33ef3480caf67f60673696d6c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 67.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 1589476322, guid: 7cb2f1f33ef3480caf67f60673696d6c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -6.57
+      objectReference: {fileID: 0}
+    - target: {fileID: 1589476322, guid: 7cb2f1f33ef3480caf67f60673696d6c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1589476322, guid: 7cb2f1f33ef3480caf67f60673696d6c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1589476322, guid: 7cb2f1f33ef3480caf67f60673696d6c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1589476322, guid: 7cb2f1f33ef3480caf67f60673696d6c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1589476322, guid: 7cb2f1f33ef3480caf67f60673696d6c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1589476322, guid: 7cb2f1f33ef3480caf67f60673696d6c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1589476322, guid: 7cb2f1f33ef3480caf67f60673696d6c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1589476322, guid: 7cb2f1f33ef3480caf67f60673696d6c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7cb2f1f33ef3480caf67f60673696d6c, type: 3}
 --- !u!1 &1243101275
 GameObject:
   m_ObjectHideFlags: 0
@@ -99536,6 +99636,27 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b6419b28eac842d1b0e3e6d46db2aa84, type: 3}
+--- !u!114 &7136249815208833117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 239244352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 616109ab1837404eb874ccfc689250ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScrollingBackground
+  usePanorama: 1
+  originalBackground: {fileID: -646115485655480110, guid: 88c38236d7669784f907a906d9f1dac5, type: 3}
+  panoramaBackground: {fileID: -3184453945714365319, guid: 0a348535f61e2c3409458167d247211e, type: 3}
+  horizontalSway: 0.2
+  verticalSway: 0.07
+  swaySpeed: 1.2
+  panoramaOffset: {x: 0, y: 0}
+  panoramaScale: 1.02
+  followSmoothTime: 0.04
 --- !u!1001 &7434704305494893622
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -99682,3 +99803,4 @@ SceneRoots:
   - {fileID: 1960183364}
   - {fileID: 638201998}
   - {fileID: 343431592}
+  - {fileID: 1221020692}

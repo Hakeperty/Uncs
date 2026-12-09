@@ -66,7 +66,7 @@ public class Player_controller : MonoBehaviour
     {
         // Calls TimeUp when out of 300 seconds.
         Time_manger.OnTimeUp -= HandleTimeUp;
-        menu.GameOver();
+        if (menu != null) menu.GameOver(); // guard: the menu may already be destroyed on scene unload
     }
 
     private void OnEnable()

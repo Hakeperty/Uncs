@@ -23,7 +23,9 @@ public class Main_menu : MonoBehaviour
 
     public void GameOver()
     {
-        gameOver.SetActive(true);
+        // guard: this can fire from Player_controller.OnDisable during scene teardown,
+        // when the game-over panel may already be destroyed (MissingReferenceException crash)
+        if (gameOver != null) gameOver.SetActive(true);
     }
 
     public void ExitGame()

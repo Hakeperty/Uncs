@@ -14,9 +14,10 @@ public class Enemy_behaviour : MonoBehaviour
     public float gravityScale = 8f;
 
     [Header("Turning")]
-    public float edgeCheckDepth = 1.5f;  // how far below its feet it looks for floor before calling it an edge
+    public float edgeCheckDepth = 1.5f;   // how far below its feet it looks for floor before calling it an edge
+    public float edgeLookAhead = 0.2f;    // how far in front of its front foot the edge check reaches
     public float wallCheckDistance = 0.3f;
-    public float turnCooldown = 0.2f;    // stops it flip-flopping on the same frame
+    public float turnCooldown = 0.2f;     // stops it flip-flopping on the same frame
 
     public GameObject Player;
     public Rigidbody2D rb;
@@ -26,7 +27,7 @@ public class Enemy_behaviour : MonoBehaviour
     private Sprite_animator anim;
     private int direction;
     private float turnTimer;
-    private readonly RaycastHit2D[] hits = new RaycastHit2D[8];
+    private readonly Collider2D[] overlapResults = new Collider2D[8];
 
     void Start()
     {
@@ -62,39 +63,52 @@ public class Enemy_behaviour : MonoBehaviour
         turnTimer = turnCooldown;
     }
 
+    // Overlap-box checks instead of raycasts: a resting enemy's collider slightly sinks into the
+    // floor tiles, and a raycast started inside a collider hits nothing - that made IsGrounded()
+    // fail and let enemies walk straight off edges. Overlaps don't care about penetration.
+
     // floor directly under us?
     bool IsGrounded()
     {
         Bounds b = col.bounds;
-        return IsSolid(new Vector2(b.center.x, b.min.y + 0.05f), Vector2.down, 0.2f);
+        float depth = 0.2f;
+        var center = new Vector2(b.center.x, b.min.y - depth * 0.5f + 0.02f);
+        int count = Physics2D.OverlapBoxNonAlloc(center, new Vector2(b.size.x * 0.8f, depth), 0f, overlapResults);
+        return AnyUsable(count);
     }
 
     // no floor just ahead of our front foot?
     bool AtEdge()
     {
         Bounds b = col.bounds;
-        var front = new Vector2(direction > 0 ? b.max.x + 0.1f : b.min.x - 0.1f, b.min.y + 0.05f);
-        return !IsSolid(front, Vector2.down, edgeCheckDepth);
+        float ahead = Mathf.Max(edgeLookAhead, 0.05f);
+        float cx = direction > 0 ? b.max.x + ahead * 0.5f : b.min.x - ahead * 0.5f;
+        var center = new Vector2(cx, b.min.y - edgeCheckDepth * 0.5f); // box hanging below the front foot
+        int count = Physics2D.OverlapBoxNonAlloc(center, new Vector2(ahead, edgeCheckDepth), 0f, overlapResults);
+        return !AnyUsable(count);
     }
 
     // something solid right in front of us?
     bool HitsWall()
     {
         Bounds b = col.bounds;
-        var from = new Vector2(direction > 0 ? b.max.x : b.min.x, b.center.y);
-        return IsSolid(from, new Vector2(direction, 0f), wallCheckDistance);
+        float dist = Mathf.Max(wallCheckDistance, 0.05f);
+        float cx = direction > 0 ? b.max.x + dist * 0.5f : b.min.x - dist * 0.5f;
+        var center = new Vector2(cx, b.center.y);
+        int count = Physics2D.OverlapBoxNonAlloc(center, new Vector2(dist, b.size.y * 0.8f), 0f, overlapResults);
+        return AnyUsable(count);
     }
 
-    bool IsSolid(Vector2 from, Vector2 dir, float distance)
+    // shared filter: real level geometry and EnemyWall markers count; the player and other
+    // triggers (portals/globbob/etc.) don't make us turn
+    bool AnyUsable(int count)
     {
-        // triggers included so we see EnemyWall markers; everything else trigger-ish is ignored below
-        int count = Physics2D.Raycast(from, dir, new ContactFilter2D { useTriggers = true }, hits, distance);
         for (int i = 0; i < count; i++)
         {
-            Collider2D other = hits[i].collider;
+            Collider2D other = overlapResults[i];
             if (other == null || other.attachedRigidbody == rb) continue; // ignore ourselves
-            if (other.CompareTag("Player")) continue;                     // walk into the player, don't turn
-            if (other.isTrigger && !other.CompareTag("EnemyWall")) continue; // portals/globbob/etc. are not walls or floor
+            if (other.CompareTag("Player")) continue;                      // walk into the player, don't turn
+            if (other.isTrigger && !other.CompareTag("EnemyWall")) continue;
             return true;
         }
         return false;
