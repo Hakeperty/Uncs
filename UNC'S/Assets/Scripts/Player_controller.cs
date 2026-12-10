@@ -54,12 +54,23 @@ public class Player_controller : MonoBehaviour
     bool airKickUsed;         // one kick jump per airtime
     bool canCutJump;          // lets us cut the hop only once per jump
     float flipTimer;          // flip-off pose countdown
+    float wallJumpAnimTimer;  // holds the wall-jump pose briefly after a wall jump
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         rb = GetComponent<Rigidbody2D>(); // Finds rigidbody
         hearts = FindAnyObjectByType<Heart_manager>(); // finds heart managaer
+
+        // levels without a Heart manager (e.g. the shop level) get one spawned automatically,
+        // so TakeDamage / game over / shop heart purchases all work everywhere
+        if (hearts == null)
+        {
+            var hmGO = new GameObject("Heart_manager");
+            hearts = hmGO.AddComponent<Heart_manager>();
+            Debug.Log("No Heart manager in this scene - spawned one automatically.", this);
+        }
+
         anim = GetComponent<Sprite_animator>(); // sprite sheet animations (idle/run/air/kick/jumpkick)
 
         // the shop unlocks wall jumping for the whole game; re-apply after scene loads / respawns
@@ -264,6 +275,8 @@ public class Player_controller : MonoBehaviour
 
     void Update()
     {
+        if (wallJumpAnimTimer > 0f) wallJumpAnimTimer -= Time.deltaTime;
+
         bool grounded = CheckGround();
 
         if (grounded)
@@ -302,6 +315,16 @@ public class Player_controller : MonoBehaviour
             float pushDir = -lastWallNormalSign; // contact normals point at the player, so flip to push away
             rb.linearVelocity = new Vector2(pushDir * wallJumpPush, wallJumpForce);
             canCutJump = true;
+
+            // face away from the wall and hold the dedicated wall-jump pose for a moment
+            int pushSign = (int)Mathf.Sign(rb.linearVelocity.x);
+            if (pushSign != 0) facing = pushSign;
+            if (anim != null && anim.Has("walljump"))
+            {
+                anim.Play("walljump", true);
+                wallJumpAnimTimer = 0.35f;
+            }
+
             if (debugGrounding)
                 Debug.Log($"[GROUND] WALL JUMP! walls={wallContacts.Count} vy={rb.linearVelocity.y:F2}", this);
         }
@@ -390,6 +413,13 @@ public class Player_controller : MonoBehaviour
         // let a kick animation finish before switching back
         string clip = anim.CurrentClip;
         if ((clip == "kick" || clip == "jumpkick") && !anim.IsFinished) return;
+
+        // hold the wall-jump pose for a moment after a wall jump (before the air state takes over)
+        if (wallJumpAnimTimer > 0f)
+        {
+            anim.Play("walljump", true);
+            return;
+        }
 
         // holding L-Shift runs: use the dedicated sprint art when it's available
         var keyboard = Keyboard.current;

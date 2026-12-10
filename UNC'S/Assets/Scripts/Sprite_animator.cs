@@ -32,6 +32,9 @@ public class Sprite_animator : MonoBehaviour
     public float sprintFps = 12f;
     public int sprintCellPixels = 128; // frame size inside the sprint sheet (it's a grid of equal cells)
 
+    [Header("Wall jump clip (single tall image, auto-loaded from Resources)")]
+    public string wallJumpResourcesPath = "lil_gibbs_walljump"; // Assets/Resources/lil_gibbs_walljump.png
+
     [Header("Sheet layout")]
     public int cellPixels = 64;       // size of one frame in the sheet
 
@@ -65,6 +68,7 @@ public class Sprite_animator : MonoBehaviour
         }
 
         TryAddSprintClip(); // sprint art lives in Resources so it works everywhere without inspector setup
+        TryAddWallJumpClip();
 
         if (clips.Count > 0) Play(clips[0].name);
     }
@@ -104,6 +108,28 @@ public class Sprite_animator : MonoBehaviour
 
         var clip = new Clip { name = "sprint", frameCount = frames.Count, fps = sprintFps, loop = true };
         clip.frames = frames.ToArray();
+        lookup[clip.name] = clip;
+        clips.Add(clip);
+    }
+
+    // Registers a "walljump" clip from lil_gibbs_walljump.png. That sheet is ONE tall image
+    // (the whole png is a single frame), so it's registered as a one-frame clip - the player
+    // controller holds it while airborne after a wall jump. Skipped when the png is missing.
+    void TryAddWallJumpClip()
+    {
+        if (string.IsNullOrEmpty(wallJumpResourcesPath)) return;
+        if (lookup.ContainsKey("walljump")) return;
+
+        var tex = Resources.Load<Texture2D>(wallJumpResourcesPath);
+        if (tex == null) return;
+
+        // bottom-centre pivot so FitToCollider's foot alignment works like the other clips
+        var sprite = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0f),
+            cellPixels > 0 ? cellPixels : 64, 0, SpriteMeshType.FullRect);
+        sprite.name = tex.name + "_walljump";
+
+        var clip = new Clip { name = "walljump", frameCount = 1, fps = 1f, loop = false };
+        clip.frames = new[] { sprite };
         lookup[clip.name] = clip;
         clips.Add(clip);
     }

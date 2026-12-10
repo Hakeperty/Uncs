@@ -36,6 +36,13 @@ public class Globbob : MonoBehaviour
         }
 
         if (anim != null && anim.Visual != null) anim.Visual.color = usedTint;
+
+        // knock any ball riding on the globbob loose so it falls with real physics
+        foreach (var ball in GetComponentsInParent<Knockable_ball>(true))
+            ball.ForceLoose();
+        foreach (var ball in GetComponentsInChildren<Knockable_ball>(true))
+            ball.ForceLoose();
+
         Debug.Log("Globbob triggered - the portal is open!");
     }
 

@@ -64,6 +64,24 @@ public class Heart_manager : MonoBehaviour
         OnHeartsChanged?.Invoke(currentHearts, maxHearts);
     }
 
+    // Shop "heart container": permanently raises the maximum heart count and grants the
+    // same number of hearts right away.
+    public void AddMaxHearts(int amount)
+    {
+        if (amount <= 0 || IsDead) return;
+        maxHearts += amount;
+        currentHearts = Mathf.Min(currentHearts + amount, maxHearts);
+        OnHeartsChanged?.Invoke(currentHearts, maxHearts);
+    }
+
+    // Shop "full health": refill every heart.
+    public void FullHeal()
+    {
+        if (IsDead) return;
+        currentHearts = maxHearts;
+        OnHeartsChanged?.Invoke(currentHearts, maxHearts);
+    }
+
     public void ResetHearts()
     {
         currentHearts = maxHearts;

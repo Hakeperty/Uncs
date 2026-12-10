@@ -15,10 +15,19 @@ public class Shop : MonoBehaviour
     public static bool WallJumpUnlocked { get; private set; }
 
     [Header("Values - tweak freely")]
-    public int wallJumpPrice = 10;          // coins the wall jump upgrade costs
+    public int wallJumpPrice = 0;           // coins the wall jump upgrade costs (0 = free)
     public string secretCode = "WALLJUMP"; // type this anywhere to unlock for free
     public float wallJumpForce = 13f;       // upward boost when jumping off a wall
     public float wallJumpPush = 9f;         // horizontal push away from the wall
+
+    [Header("Heart upgrades")]
+    public int heartContainerPrice = 25;   // coins for +4 max hearts (repeatable)
+    public int heartContainerHearts = 4;  // how many extra max hearts one container adds
+    public int fullHealPrice = 6;          // coins for a full health refill (repeatable)
+
+    [Header("Debug")]
+    [Tooltip("F1/F2/F3 buy each item for free while the shop is open, F9 grants debug coins.")]
+    public bool debugShortcuts = true;
 
     [Header("Interaction")]
     public float interactRange = 2.5f;      // how close the player must be to press E
@@ -39,8 +48,9 @@ public class Shop : MonoBehaviour
 
     private bool open;
     private GameObject canvasGO;
-    private Text coinsLbl, statusLbl, buyBtnText;
-    private Button buyBtn;
+    private Text coinsLbl, statusLbl, buyBtnText, healBtnText, fullBtnText;
+    private Button buyBtn, healBtn, fullBtn;
+    private int selectedIndex;            // WASD navigation: which button is highlighted
     private Transform playerTf;
     private readonly List<char> typed = new List<char>();
     private Keyboard subscribedKb;           // the keyboard instance we hooked onTextInput to (may differ from Keyboard.current later)
@@ -120,6 +130,27 @@ public class Shop : MonoBehaviour
         if (open)
         {
             if (kb.escapeKey.wasPressedThisFrame) Close();
+
+            // WASD navigation: W/S move the selection, Space/Enter buys it (mouse still works too)
+            if (kb.wKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame)
+                MoveSelection(kb.sKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame ? 1 : -1);
+
+            bool confirm = kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame;
+            if (confirm && ActivateSelected()) { /* bought */ }
+
+            // debug layer: buy anything for free straight from the keyboard while browsing
+            if (debugShortcuts)
+            {
+                if (kb.f1Key.wasPressedThisFrame) TryBuy(true);
+                else if (kb.f2Key.wasPressedThisFrame) TryBuyHeartContainer(true);
+                else if (kb.f3Key.wasPressedThisFrame) TryBuyFullHeal(true);
+                else if (kb.f9Key.wasPressedThisFrame)
+                {
+                    Coin_manager.Add(100);
+                    SetStatus("Debug: +100 coins");
+                    Refresh();
+                }
+            }
         }
         else if (PlayerInRange && kb.eKey.wasPressedThisFrame) Open();
 
@@ -179,6 +210,7 @@ public class Shop : MonoBehaviour
     {
         if (open) return;
         open = true;
+        selectedIndex = 0; // first button starts highlighted for WASD navigation
         Player_controller.ControlsLocked = true; // freeze gameplay input until ESC
         BuildUI();
         Refresh();
@@ -191,8 +223,50 @@ public class Shop : MonoBehaviour
         Player_controller.ControlsLocked = false;
         if (canvasGO != null) Destroy(canvasGO);
         canvasGO = null;
-        coinsLbl = statusLbl = buyBtnText = null;
-        buyBtn = null;
+        coinsLbl = statusLbl = buyBtnText = healBtnText = fullBtnText = null;
+        buyBtn = healBtn = fullBtn = null;
+    }
+
+    // Shop "heart container": +N max hearts (and N current), repeatable while affordable.
+    void TryBuyHeartContainer() => TryBuyHeartContainer(false);
+
+    void TryBuyHeartContainer(bool free)
+    {
+        var hearts = FindAnyObjectByType<Heart_manager>();
+        if (hearts == null)
+        {
+            SetStatus("No Heart manager in the scene!");
+            return;
+        }
+        if (!free && !Coin_manager.Spend(heartContainerPrice))
+        {
+            SetStatus("Not enough coins - you have " + Coin_manager.TotalCoins + ".");
+            return;
+        }
+        hearts.AddMaxHearts(heartContainerHearts);
+        SetStatus("Heart container! Max hearts: " + hearts.maxHearts);
+        Refresh();
+    }
+
+    // Shop "full health": refill to max, repeatable while affordable.
+    void TryBuyFullHeal() => TryBuyFullHeal(false);
+
+    void TryBuyFullHeal(bool free)
+    {
+        var hearts = FindAnyObjectByType<Heart_manager>();
+        if (hearts == null)
+        {
+            SetStatus("No Heart manager in the scene!");
+            return;
+        }
+        if (!free && !Coin_manager.Spend(fullHealPrice))
+        {
+            SetStatus("Not enough coins - you have " + Coin_manager.TotalCoins + ".");
+            return;
+        }
+        hearts.FullHeal();
+        SetStatus("Health refilled!");
+        Refresh();
     }
 
     void UnlockWallJump(string message)
@@ -210,18 +284,97 @@ public class Shop : MonoBehaviour
         if (statusLbl != null) statusLbl.text = message;
     }
 
-    void TryBuy()
+    void TryBuy() => TryBuy(false);
+
+    // free=true skips the coin check (debug F1 shortcut)
+    void TryBuy(bool free)
     {
         if (WallJumpUnlocked) return;
-        if (Coin_manager.Spend(wallJumpPrice)) UnlockWallJump("WALL JUMP purchased!");
-        else if (statusLbl != null) statusLbl.text = "Not enough coins - you have " + Coin_manager.TotalCoins + ".";
+        if (free || Coin_manager.Spend(wallJumpPrice)) UnlockWallJump("WALL JUMP purchased!");
+        else SetStatus("Not enough coins - you have " + Coin_manager.TotalCoins + ".");
+    }
+
+    void SetStatus(string message)
+    {
+        Debug.Log("[Shop] " + message, this);
+        if (statusLbl != null) statusLbl.text = message;
+    }
+
+    Button[] ShopButtons() => new[] { buyBtn, healBtn, fullBtn };
+
+    // W/S navigation: move the highlight to the next/previous button that can actually be bought.
+    void MoveSelection(int dir)
+    {
+        var buttons = ShopButtons();
+        for (int step = 0; step < buttons.Length; step++)
+        {
+            selectedIndex = ((selectedIndex + dir) % buttons.Length + buttons.Length) % buttons.Length;
+            if (buttons[selectedIndex] != null && buttons[selectedIndex].interactable) break;
+        }
+        HighlightSelection();
+    }
+
+    // Space/Enter on the highlighted button - returns true when something was bought.
+    bool ActivateSelected()
+    {
+        var buttons = ShopButtons();
+        if (selectedIndex < 0 || selectedIndex >= buttons.Length) return false;
+        var btn = buttons[selectedIndex];
+        if (btn == null || !btn.interactable) return false;
+
+        int coinsBefore = Coin_manager.TotalCoins;
+        bool wallJumpBefore = WallJumpUnlocked;
+        btn.onClick.Invoke();
+        // onClick only fires purchase logic when it actually changed something
+        return Coin_manager.TotalCoins != coinsBefore || WallJumpUnlocked != wallJumpBefore;
+    }
+
+    void HighlightSelection()
+    {
+        var buttons = ShopButtons();
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            if (buttons[i] == null) continue;
+            var img = buttons[i].GetComponent<Image>();
+            if (img != null) img.color = i == selectedIndex ? SelectedColor : IdleColor;
+        }
+    }
+
+    static readonly Color IdleColor = new Color(0.35f, 0.28f, 0.16f, 1f);
+    static readonly Color SelectedColor = new Color(0.62f, 0.5f, 0.2f, 1f);
+    static readonly Color PanelColor = new Color(0.09f, 0.07f, 0.13f, 1f);   // fully opaque panel
+    static readonly Color FrameColor = new Color(0.85f, 0.68f, 0.25f, 1f);  // gold border
+    const float FrameThickness = 6f;
+
+    // Four thin images forming a rectangular outline around `parent`'s rect.
+    static void MakeFrame(RectTransform parent, float t, Color color)
+    {
+        MakeEdge(parent, "FrameTop", new Vector2(0.5f, 1f), new Vector2(0f, -t * 0.5f), new Vector2(parent.rect.width, t), color);
+        MakeEdge(parent, "FrameBottom", new Vector2(0.5f, 0f), new Vector2(0f, t * 0.5f), new Vector2(parent.rect.width, t), color);
+        MakeEdge(parent, "FrameLeft", new Vector2(0f, 0.5f), new Vector2(t * 0.5f, 0f), new Vector2(t, parent.rect.height), color);
+        MakeEdge(parent, "FrameRight", new Vector2(1f, 0.5f), new Vector2(-t * 0.5f, 0f), new Vector2(t, parent.rect.height), color);
+    }
+
+    static void MakeEdge(RectTransform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size, Color color)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        var rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = anchor;
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = size;
+        var img = go.GetComponent<Image>();
+        img.color = color;
+        img.raycastTarget = false; // frame is decoration only - clicks pass through to buttons/panel
     }
 
     void Refresh()
     {
         if (coinsLbl != null) coinsLbl.text = "Coins: " + Coin_manager.TotalCoins;
-        if (buyBtnText != null) buyBtnText.text = WallJumpUnlocked ? "WALL JUMP OWNED" : "Buy Wall Jump - " + wallJumpPrice + " coins";
+        if (buyBtnText != null) buyBtnText.text = WallJumpUnlocked ? "WALL JUMP OWNED" : (wallJumpPrice <= 0 ? "Get Wall Jump - FREE" : "Buy Wall Jump - " + wallJumpPrice + " coins");
         if (buyBtn != null) buyBtn.interactable = !WallJumpUnlocked;
+        if (healBtnText != null) healBtnText.text = "Heart Container (+" + heartContainerHearts + " hearts) - " + heartContainerPrice + " coins";
+        if (fullBtnText != null) fullBtnText.text = "Full Health - " + fullHealPrice + " coins";
     }
 
     void BuildUI()
@@ -241,53 +394,81 @@ public class Shop : MonoBehaviour
         var dimGO = new GameObject("Dim", typeof(RectTransform), typeof(Image));
         dimGO.transform.SetParent(canvasGO.transform, false);
         StretchFull(dimGO.GetComponent<RectTransform>());
-        dimGO.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
+        dimGO.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.75f);
 
         var panelGO = new GameObject("Panel", typeof(RectTransform), typeof(Image));
         panelGO.transform.SetParent(canvasGO.transform, false);
         var panelRect = panelGO.GetComponent<RectTransform>();
         panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(760f, 460f);
-        panelGO.GetComponent<Image>().color = new Color(0.12f, 0.1f, 0.16f, 0.97f);
+        panelRect.sizeDelta = new Vector2(980f, 760f);
+        // force the rect to its final size now so MakeFrame can read parent.rect reliably
+        panelRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 980f);
+        panelRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 760f);
+        panelGO.GetComponent<Image>().color = PanelColor;
 
-        var titleGO = MakeText("Title", "SHOP", 72, new Color(1f, 0.85f, 0.2f), panelRect);
+        // gold frame around the whole panel (4 thin images: top/bottom/left/right)
+        MakeFrame(panelRect, FrameThickness, FrameColor);
+
+        var titleGO = MakeText("Title", "SHOP", 84, new Color(1f, 0.85f, 0.2f), panelRect);
         var titleRect = titleGO.GetComponent<RectTransform>();
         titleRect.anchorMin = titleRect.anchorMax = new Vector2(0.5f, 1f);
-        titleRect.anchoredPosition = new Vector2(0f, -40f);
-        titleRect.sizeDelta = new Vector2(700f, 90f);
+        titleRect.anchoredPosition = new Vector2(0f, -45f);
+        titleRect.sizeDelta = new Vector2(920f, 100f);
 
-        coinsLbl = MakeText("Coins", "Coins: 0", 40, Color.white, panelRect).GetComponent<Text>();
+        coinsLbl = MakeText("Coins", "Coins: 0", 48, Color.white, panelRect).GetComponent<Text>();
         var coinsRect = coinsLbl.GetComponent<RectTransform>();
         coinsRect.anchorMin = coinsRect.anchorMax = new Vector2(0.5f, 1f);
-        coinsRect.anchoredPosition = new Vector2(0f, -140f);
-        coinsRect.sizeDelta = new Vector2(700f, 60f);
+        coinsRect.anchoredPosition = new Vector2(0f, -160f);
+        coinsRect.sizeDelta = new Vector2(920f, 70f);
 
-        statusLbl = MakeText("Status", "", 34, new Color(0.6f, 1f, 0.6f), panelRect).GetComponent<Text>();
+        statusLbl = MakeText("Status", "", 38, new Color(0.6f, 1f, 0.6f), panelRect).GetComponent<Text>();
         var statusRect = statusLbl.GetComponent<RectTransform>();
-        statusRect.anchorMin = statusRect.anchorMax = new Vector2(0.5f, 0.5f);
-        statusRect.anchoredPosition = new Vector2(0f, -40f);
-        statusRect.sizeDelta = new Vector2(700f, 60f);
+        statusRect.anchorMin = statusRect.anchorMax = new Vector2(0.5f, 1f);
+        statusRect.anchoredPosition = new Vector2(0f, -235f);
+        statusRect.sizeDelta = new Vector2(920f, 70f);
 
-        var btnGO = new GameObject("BuyButton", typeof(RectTransform), typeof(Image), typeof(Button));
-        btnGO.transform.SetParent(panelRect, false);
-        buyBtn = btnGO.GetComponent<Button>();
-        var btnImage = btnGO.GetComponent<Image>();
-        btnImage.color = new Color(0.35f, 0.28f, 0.16f, 1f);
-        buyBtn.onClick.AddListener(TryBuy);
+        // three purchase buttons stacked down the middle of the panel
+        buyBtn = MakeButton("WallJumpButton", panelRect, TryBuy, new Vector2(0f, -40f));
+        buyBtnText = buyBtn.transform.Find("Label").GetComponent<Text>();
+        healBtn = MakeButton("HeartContainerButton", panelRect, TryBuyHeartContainer, new Vector2(0f, -165f));
+        healBtnText = healBtn.transform.Find("Label").GetComponent<Text>();
+        fullBtn = MakeButton("FullHealButton", panelRect, TryBuyFullHeal, new Vector2(0f, -290f));
+        fullBtnText = fullBtn.transform.Find("Label").GetComponent<Text>();
+
+        var hintGO = MakeText("Hint", "W/S select - Space/Enter or mouse to buy - ESC closes - F1/F2/F3 free (debug)", 28, new Color(1f, 1f, 1f, 0.7f), panelRect);
+        var hintRect = hintGO.GetComponent<RectTransform>();
+        hintRect.anchorMin = hintRect.anchorMax = new Vector2(0.5f, 0f);
+        hintRect.anchoredPosition = new Vector2(0f, 35f);
+        hintRect.sizeDelta = new Vector2(940f, 60f);
+
+        Refresh();
+        HighlightSelection();
+    }
+
+    // One shop button: image + centred label text, anchored centre-relative at the given offset.
+    Button MakeButton(string name, RectTransform parent, UnityEngine.Events.UnityAction onClick, Vector2 anchoredPos)
+    {
+        var btnGO = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+        btnGO.transform.SetParent(parent, false);
+        var btn = btnGO.GetComponent<Button>();
+        var img = btnGO.GetComponent<Image>();
+        img.color = IdleColor;
+        btn.onClick.AddListener(onClick);
+
+        // hover/pressed feedback so the buttons clearly react to the mouse
+        var colors = btn.colors;
+        colors.highlightedColor = new Color(0.55f, 0.45f, 0.22f, 1f);
+        colors.pressedColor = new Color(0.7f, 0.6f, 0.3f, 1f);
+        colors.disabledColor = new Color(0.25f, 0.25f, 0.25f, 1f);
+        btn.colors = colors;
 
         var btnRect = btnGO.GetComponent<RectTransform>();
         btnRect.anchorMin = btnRect.anchorMax = new Vector2(0.5f, 0.5f);
-        btnRect.anchoredPosition = new Vector2(0f, -140f);
-        btnRect.sizeDelta = new Vector2(460f, 90f);
+        btnRect.anchoredPosition = anchoredPos;
+        btnRect.sizeDelta = new Vector2(860f, 110f);
 
-        buyBtnText = MakeText("Label", "Buy Wall Jump", 38, Color.white, btnGO.GetComponent<RectTransform>()).GetComponent<Text>();
-        StretchFull(buyBtnText.GetComponent<RectTransform>());
-
-        var hintGO = MakeText("Hint", "ESC closes the shop - type the secret code anywhere to unlock free", 26, new Color(1f, 1f, 1f, 0.7f), panelRect);
-        var hintRect = hintGO.GetComponent<RectTransform>();
-        hintRect.anchorMin = hintRect.anchorMax = new Vector2(0.5f, 0f);
-        hintRect.anchoredPosition = new Vector2(0f, 30f);
-        hintRect.sizeDelta = new Vector2(720f, 50f);
+        MakeText("Label", "Button", 44, Color.white, btnRect);
+        return btn;
     }
 
     GameObject MakeText(string name, string content, int size, Color color, RectTransform parent)
@@ -300,6 +481,9 @@ public class Shop : MonoBehaviour
         lbl.fontSize = size;
         lbl.alignment = TextAnchor.MiddleCenter;
         lbl.color = color;
+        // keep labels on one line - wrapping inside the small rects was clipping the text
+        lbl.horizontalOverflow = HorizontalWrapMode.Overflow;
+        lbl.verticalOverflow = VerticalWrapMode.Overflow;
         return go;
     }
 
