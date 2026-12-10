@@ -22,6 +22,7 @@ public class Shop : MonoBehaviour
 
     [Header("Interaction")]
     public float interactRange = 2.5f;      // how close the player must be to press E
+    public float hintHeight = 1.6f;         // world units above the shop where the "Press E" hint floats
 
     public bool IsOpen { get { return open; } }
 
@@ -42,27 +43,45 @@ public class Shop : MonoBehaviour
     private Button buyBtn;
     private Transform playerTf;
     private readonly List<char> typed = new List<char>();
+    private Keyboard subscribedKb;           // the keyboard instance we hooked onTextInput to (may differ from Keyboard.current later)
+    private GameObject hintGO;
 
     void Awake()
     {
         if (Instance == null) Instance = this;
         else Destroy(gameObject); // only one shop in the scene
+
+        // the shopkeeper should face/look at the player - add that behaviour automatically
+        if (GetComponent<Shopkeeper_look>() == null) gameObject.AddComponent<Shopkeeper_look>();
     }
 
     void OnEnable()
     {
         Coin_manager.OnCoinsChanged += HandleCoinsChanged;
-        var kb = Keyboard.current;
-        if (kb != null) kb.onTextInput += HandleTypedChar;
+        EnsureKeyboardSubscription();
     }
 
     void OnDisable()
     {
         Coin_manager.OnCoinsChanged -= HandleCoinsChanged;
-        var kb = Keyboard.current;
-        if (kb != null) kb.onTextInput -= HandleTypedChar;
+        if (subscribedKb != null)
+        {
+            subscribedKb.onTextInput -= HandleTypedChar;
+            subscribedKb = null;
+        }
         Player_controller.ControlsLocked = false; // never leave the player frozen
         if (Instance == this) Instance = null;
+    }
+
+    // Keyboard.current can be null while the input system initializes, so hook the text
+    // event lazily from Update instead of trusting OnEnable to catch it.
+    void EnsureKeyboardSubscription()
+    {
+        if (subscribedKb != null) return;
+        var kb = Keyboard.current;
+        if (kb == null) return;
+        kb.onTextInput += HandleTypedChar;
+        subscribedKb = kb;
     }
 
     void HandleCoinsChanged(int total)
@@ -83,6 +102,8 @@ public class Shop : MonoBehaviour
 
     void Update()
     {
+        EnsureKeyboardSubscription();
+
         var kb = Keyboard.current;
         if (kb == null) return;
 
@@ -101,6 +122,45 @@ public class Shop : MonoBehaviour
             if (kb.escapeKey.wasPressedThisFrame) Close();
         }
         else if (PlayerInRange && kb.eKey.wasPressedThisFrame) Open();
+
+        UpdateHint();
+    }
+
+    // Floating "Press E" label above the shop while the player stands in front of it,
+    // so it's obvious the shop can be opened. Hidden again when out of range / open.
+    void UpdateHint()
+    {
+        bool want = !open && PlayerInRange;
+        if (want && hintGO == null) BuildHint();
+        else if (!want && hintGO != null) { Destroy(hintGO); hintGO = null; }
+
+        if (hintGO != null && Camera.main != null)
+        {
+            Vector3 screen = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * hintHeight);
+            var rt = hintGO.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
+            rt.anchoredPosition = screen; // overlay canvas: anchored position is screen pixels
+        }
+    }
+
+    void BuildHint()
+    {
+        var canvasGO = new GameObject("ShopHintCanvas");
+        hintGO = canvasGO;
+        var canvas = canvasGO.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 997;
+
+        var lblGO = new GameObject("Label", typeof(RectTransform), typeof(Text));
+        lblGO.transform.SetParent(canvasGO.transform, false);
+        var rt = lblGO.GetComponent<RectTransform>();
+        rt.sizeDelta = new Vector2(600f, 80f);
+        var lbl = lblGO.GetComponent<Text>();
+        lbl.text = "Press E to shop";
+        lbl.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        lbl.fontSize = 42;
+        lbl.alignment = TextAnchor.MiddleCenter;
+        lbl.color = new Color(1f, 0.95f, 0.6f);
     }
 
     void CachePlayer()
