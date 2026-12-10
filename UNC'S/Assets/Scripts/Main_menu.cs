@@ -85,10 +85,11 @@ public class Main_menu : MonoBehaviour
         placeholder.enabled = false; // hide the placeholder text but keep its rect/position
     }
 
-    // reloads the current scene to restart level
+    // reloads the checkpoint scene (the last portal teleported into) to restart after death
     public void ReloadLevel()
     {
-        SceneManager.LoadScene(currentScene);
+        string scene = string.IsNullOrEmpty(Portal.LastCheckpointScene) ? currentScene : Portal.LastCheckpointScene;
+        SceneManager.LoadScene(scene);
     }
 
     public void GameOver()

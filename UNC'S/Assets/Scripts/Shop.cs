@@ -480,32 +480,11 @@ public class Shop : MonoBehaviour
         // gold frame around the whole panel (4 thin images: top/bottom/left/right)
         MakeFrame(panelRect, FrameThickness, FrameColor);
 
-        var titleGO = MakeText("Title", "SHOP", 84, new Color(1f, 0.85f, 0.2f), panelRect);
+        var titleGO = MakeText("Title", "Shop", 84, new Color(1f, 0.85f, 0.2f), panelRect);
         var titleRect = titleGO.GetComponent<RectTransform>();
         titleRect.anchorMin = titleRect.anchorMax = new Vector2(0.5f, 1f);
         titleRect.anchoredPosition = new Vector2(0f, -45f);
         titleRect.sizeDelta = new Vector2(920f, 100f);
-
-        // swap the plain "SHOP" text for the pixel-art sign (button_1.png) when available
-        var titleSprite = LoadTitleSprite();
-        if (titleSprite != null)
-        {
-            var imgGO = new GameObject("TitleImage", typeof(RectTransform), typeof(Image));
-            imgGO.transform.SetParent(panelRect, false);
-            var imgRt = imgGO.GetComponent<RectTransform>();
-            imgRt.anchorMin = imgRt.anchorMax = new Vector2(0.5f, 1f);
-            imgRt.anchoredPosition = new Vector2(0f, -70f);
-            float signH = 130f; // keep the square sign a readable size at the top of the panel
-            imgRt.sizeDelta = new Vector2(signH, signH);
-            var titleImg = imgGO.GetComponent<Image>();
-            titleImg.sprite = titleSprite;
-            titleImg.preserveAspect = true;
-            titleImg.raycastTarget = false;
-
-            // hide the text version behind the image (keeps layout code untouched)
-            var txt = titleGO.GetComponent<Text>();
-            if (txt != null) txt.enabled = false;
-        }
 
         coinsLbl = MakeText("Coins", "Coins: 0", 48, Color.white, panelRect).GetComponent<Text>();
         var coinsRect = coinsLbl.GetComponent<RectTransform>();
@@ -526,12 +505,6 @@ public class Shop : MonoBehaviour
         healBtnText = healBtn.transform.Find("Label").GetComponent<Text>();
         fullBtn = MakeButton("FullHealButton", panelRect, TryBuyFullHeal, new Vector2(0f, -290f));
         fullBtnText = fullBtn.transform.Find("Label").GetComponent<Text>();
-
-        var hintGO = MakeText("Hint", "W/S select - Space/Enter or mouse to buy - ESC closes - F1/F2/F3 free (debug)", 28, new Color(1f, 1f, 1f, 0.7f), panelRect);
-        var hintRect = hintGO.GetComponent<RectTransform>();
-        hintRect.anchorMin = hintRect.anchorMax = new Vector2(0.5f, 0f);
-        hintRect.anchoredPosition = new Vector2(0f, 35f);
-        hintRect.sizeDelta = new Vector2(940f, 60f);
 
         Refresh();
         HighlightSelection();

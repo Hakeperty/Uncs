@@ -671,14 +671,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shop
   titleSpritePath: Assets/graphics/button_1.png
-  wallJumpPrice: 10
+  wallJumpPrice: 0
   secretCode: wwssadadba
   wallJumpForce: 13
   wallJumpPush: 9
   heartContainerPrice: 25
   heartContainerHearts: 4
   fullHealPrice: 6
-  debugShortcuts: 1
+  debugShortcuts: 0
   interactRange: 4
   hintHeight: 1.6
   hintScale: 0.75

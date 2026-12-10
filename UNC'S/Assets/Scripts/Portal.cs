@@ -48,6 +48,16 @@ public class Portal : MonoBehaviour
 
     public bool IsOpen { get; private set; }
 
+    // Scene to respawn at after death. Updated to the destination of every portal teleport,
+    // so restarting after a death puts you back at the last level you teleported into.
+    public static string LastCheckpointScene { get; private set; } = "SampleScene";
+
+    // Call this whenever the player teleports into a new level, so death restarts here.
+    public static void SetCheckpoint(string sceneName)
+    {
+        if (!string.IsNullOrEmpty(sceneName)) LastCheckpointScene = sceneName;
+    }
+
     void Start()
     {
         // no position override: the portal (and its visual/shadow child) stays where it was placed.
@@ -162,11 +172,24 @@ public class Portal : MonoBehaviour
     void LoadNext()
     {
         string sceneToLoad = ResolveNextScene();
-        if (!string.IsNullOrEmpty(sceneToLoad)) { SceneManager.LoadScene(sceneToLoad); return; }
+        if (!string.IsNullOrEmpty(sceneToLoad))
+        {
+            SetCheckpoint(sceneToLoad); // remember where the player teleported to
+            SceneManager.LoadScene(sceneToLoad);
+            return;
+        }
 
         int next = SceneManager.GetActiveScene().buildIndex + 1;
-        if (next < SceneManager.sceneCountInBuildSettings) SceneManager.LoadScene(next);
-        else SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); // last level: play it again 
+        if (next < SceneManager.sceneCountInBuildSettings)
+        {
+            SetCheckpoint(SceneManager.GetActiveScene().name);
+            SceneManager.LoadScene(next);
+        }
+        else
+        {
+            SetCheckpoint(SceneManager.GetActiveScene().name); // last level: replay itself
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
     }
 
     // Turns the dragged SceneAsset into something LoadScene understands. In the editor we can read the

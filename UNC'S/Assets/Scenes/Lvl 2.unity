@@ -9225,9 +9225,17 @@ PrefabInstance:
       value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 3815849227194566949, guid: e047fe6ca64c4cc1b48672ff106f9cc4, type: 3}
+      propertyPath: direction
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3815849227194566949, guid: e047fe6ca64c4cc1b48672ff106f9cc4, type: 3}
       propertyPath: nextScene
       value: 
       objectReference: {fileID: 102900000, guid: a4a9b81c35a279f43a14d60e1c550619, type: 3}
+    - target: {fileID: 3815849227194566949, guid: e047fe6ca64c4cc1b48672ff106f9cc4, type: 3}
+      propertyPath: snapToGround
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3815849227194566949, guid: e047fe6ca64c4cc1b48672ff106f9cc4, type: 3}
       propertyPath: isStartPortal
       value: 0

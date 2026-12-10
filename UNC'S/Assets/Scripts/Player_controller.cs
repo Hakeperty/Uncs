@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class Player_controller : MonoBehaviour
 {
@@ -72,6 +73,10 @@ public class Player_controller : MonoBehaviour
         }
 
         anim = GetComponent<Sprite_animator>(); // sprite sheet animations (idle/run/air/kick/jumpkick)
+
+        // fresh run started at level 1: reset the checkpoint so death always returns here
+        if (SceneManager.GetActiveScene().name == "SampleScene")
+            Portal.SetCheckpoint("SampleScene");
 
         // the shop unlocks wall jumping for the whole game; re-apply after scene loads / respawns
         var shop = Shop.Instance;
@@ -340,6 +345,15 @@ public class Player_controller : MonoBehaviour
         // also kick on that same press while near a shop or with the menu open
         bool kickPressed = keyboard != null && (keyboard.eKey.wasPressedThisFrame);
         if (kickPressed && !ShopBlocksInput()) DoKick();
+
+        // ESC restarts the current level without checkpoints (fresh reload). Disabled in the
+        // shop level so it can't interfere with shop mechanics, and while the shop menu is open.
+        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame
+            && !ControlsLocked && !ShopBlocksInput()
+            && SceneManager.GetActiveScene().name != "Shop")
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
 
         // F = flip off. Holding F keeps the pose up.
         if (keyboard != null && keyboard.fKey.isPressed) flipTimer = flipTime;
