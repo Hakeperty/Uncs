@@ -9,7 +9,12 @@ public class Player_controller : MonoBehaviour
     public float speed = 8f;        // top run speed
     public float accel = 80f;       // how snappy you get up to speed (rayman style)
     public float drag = 60f;        // quick slide to a stop when you let go
-    public float sprint = 12f;
+    public float sprint = 12f;       // top speed while holding L-Shift (run)
+
+    [Header("Wall Jump (the Shop unlocks this for you)")]
+    public bool wallJump = false;      // shop sets this true when the ability is bought/unlocked
+    public float wallJumpForce = 13f;  // upward boost when jumping off a wall
+    public float wallJumpPush = 9f;    // horizontal push away from the wall
 
     [Header("Jump")]
     public float jumpForce = 13f;
@@ -37,7 +42,12 @@ public class Player_controller : MonoBehaviour
     private Sprite_animator anim;
     public Main_menu menu;
     public GameObject player;
+
+    // While the shop menu is open this is true and every gameplay input is ignored.
+    public static bool ControlsLocked { get; set; }
     private readonly HashSet<GameObject> floorContacts = new HashSet<GameObject>();
+    private readonly HashSet<GameObject> wallContacts = new HashSet<GameObject>();
+    float lastWallNormalSign;      // sign of the wall contact normal: +1 wall on the left, -1 wall on the right
     int facing = 1;           // last move direction, kicks go this way
     float coyoteCounter;      // coyote time countdown
     float kickTimer;          // kick active countdown
@@ -51,6 +61,10 @@ public class Player_controller : MonoBehaviour
         rb = GetComponent<Rigidbody2D>(); // Finds rigidbody
         hearts = FindAnyObjectByType<Heart_manager>(); // finds heart managaer
         anim = GetComponent<Sprite_animator>(); // sprite sheet animations (idle/run/air/kick/jumpkick)
+
+        // the shop unlocks wall jumping for the whole game; re-apply after scene loads / respawns
+        var shop = Shop.Instance;
+        if (shop != null && Shop.WallJumpUnlocked) ApplyShopWallJump(shop.wallJumpForce, shop.wallJumpPush);
 
         if (kickObject == null)
         {
@@ -70,7 +84,10 @@ public class Player_controller : MonoBehaviour
     {
         // Calls TimeUp when out of 300 seconds.
         Time_manger.OnTimeUp -= HandleTimeUp;
-        if (menu != null) menu.GameOver(); // guard: the menu may already be destroyed on scene unload
+        // Only show the game over screen when the player is actually dead. This component also
+        // gets disabled by Spawn_effect (disableWhileSpawning) during spawn/portal-exit effects,
+        // which used to trigger a bogus GameOver every time the end portal was entered.
+        if (menu != null && hearts != null && hearts.IsDead) menu.GameOver();
     }
 
     private void OnEnable()
@@ -90,6 +107,7 @@ public class Player_controller : MonoBehaviour
         // grounded state comes from real physics contacts, not raycasts
         bool isFloor = IsFloorContact(collision);
         if (isFloor) floorContacts.Add(collision.gameObject);
+        else TrackWallContact(collision);
 
         if (debugGrounding)
         {
@@ -122,6 +140,7 @@ public class Player_controller : MonoBehaviour
 
     private void OnCollisionExit2D(Collision2D collision)
     {
+        wallContacts.Remove(collision.gameObject);
         bool isFloor = floorContacts.Remove(collision.gameObject);
 
         if (debugGrounding)
@@ -170,6 +189,39 @@ public class Player_controller : MonoBehaviour
         return false;
     }
 
+    // Side contacts (walls) enable wall jumping once the ability is unlocked.
+    void TrackWallContact(Collision2D collision)
+    {
+        var go = collision.gameObject;
+        if (go.CompareTag("Enemy") || go.CompareTag("Hazard")) return;
+
+        float bestX = 0f;
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            float nx = collision.GetContact(i).normal.x;
+            if (Mathf.Abs(nx) > Mathf.Abs(bestX)) bestX = nx;
+        }
+        if (Mathf.Abs(bestX) <= 0.5f) return; // mostly a floor/ceiling touch, not a wall
+
+        if (!wallContacts.Contains(go)) lastWallNormalSign = bestX > 0 ? 1f : -1f;
+        wallContacts.Add(go);
+    }
+
+    // Called by the Shop when wall jumping is bought/unlocked.
+    public void ApplyShopWallJump(float force, float push)
+    {
+        wallJump = true;
+        wallJumpForce = force;
+        wallJumpPush = push;
+    }
+
+    // True while a shop exists and either its menu is open or the player stands in front of it.
+    static bool ShopBlocksInput()
+    {
+        var shop = Shop.Instance;
+        return shop != null && (shop.IsOpen || shop.PlayerInRange);
+    }
+
     // horizontal movement
     private void FixedUpdate()
     {
@@ -177,7 +229,7 @@ public class Player_controller : MonoBehaviour
         var keyboard = Keyboard.current;
 
         // Keyboard.current can be null briefly while the input system initializes.
-        if (keyboard != null)
+        if (keyboard != null && !ControlsLocked)
         {
             if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) input -= 1f;
             if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) input += 1f;
@@ -197,7 +249,10 @@ public class Player_controller : MonoBehaviour
         }
         else if (input != 0f)
         {
-            vx = Mathf.MoveTowards(vx, input * speed, accel * Time.fixedDeltaTime);
+            // holding L-Shift runs at the sprint speed instead of the walk speed
+            bool running = keyboard != null && !ControlsLocked && keyboard.leftShiftKey.isPressed;
+            float targetSpeed = running ? sprint : speed;
+            vx = Mathf.MoveTowards(vx, input * targetSpeed, accel * Time.fixedDeltaTime);
         }
         else
         {
@@ -230,8 +285,8 @@ public class Player_controller : MonoBehaviour
             || keyboard.wKey.isPressed
             || keyboard.upArrowKey.isPressed);
 
-        // normal jump
-        if (jumpPressed && coyoteCounter > 0f)
+        // normal jump (ignored while the shop menu has controls locked)
+        if (jumpPressed && coyoteCounter > 0f && !ControlsLocked)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
             coyoteCounter = 0f;
@@ -241,6 +296,16 @@ public class Player_controller : MonoBehaviour
                 Debug.Log($"[GROUND] JUMP! grounded={grounded} floorObjects={floorContacts.Count} vy={rb.linearVelocity.y:F2}", this);
         }
 
+        // wall jump: mid-air against a wall, jump pushes you away from it
+        if (wallJump && jumpPressed && !grounded && coyoteCounter <= 0f && wallContacts.Count > 0)
+        {
+            float pushDir = -lastWallNormalSign; // contact normals point at the player, so flip to push away
+            rb.linearVelocity = new Vector2(pushDir * wallJumpPush, wallJumpForce);
+            canCutJump = true;
+            if (debugGrounding)
+                Debug.Log($"[GROUND] WALL JUMP! walls={wallContacts.Count} vy={rb.linearVelocity.y:F2}", this);
+        }
+
         // let go of jump early and the hop gets cut short
         if (canCutJump && !jumpHeld && rb.linearVelocity.y > 0f)
         {
@@ -248,9 +313,10 @@ public class Player_controller : MonoBehaviour
             canCutJump = false;
         }
 
-        // kick / kick jump
+        // kick / kick jump - E opens the shop when standing in front of it, so don't
+        // also kick on that same press while near a shop or with the menu open
         bool kickPressed = keyboard != null && (keyboard.eKey.wasPressedThisFrame);
-        if (kickPressed) DoKick();
+        if (kickPressed && !ShopBlocksInput()) DoKick();
 
         // F = flip off. Holding F keeps the pose up.
         if (keyboard != null && keyboard.fKey.isPressed) flipTimer = flipTime;
@@ -325,9 +391,13 @@ public class Player_controller : MonoBehaviour
         string clip = anim.CurrentClip;
         if ((clip == "kick" || clip == "jumpkick") && !anim.IsFinished) return;
 
+        // holding L-Shift runs: use the dedicated sprint art when it's available
+        var keyboard = Keyboard.current;
+        bool running = keyboard != null && !ControlsLocked && keyboard.leftShiftKey.isPressed;
+
         if (flipTimer > 0f && grounded) anim.Play("flip");
         else if (!grounded) anim.Play("air");
-        else if (Mathf.Abs(rb.linearVelocity.x) > 0.5f) anim.Play("run");
+        else if (Mathf.Abs(rb.linearVelocity.x) > 0.5f) anim.Play(running && anim.Has("sprint") ? "sprint" : "run");
         else anim.Play("idle");
     }
 

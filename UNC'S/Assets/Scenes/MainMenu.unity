@@ -2539,3 +2539,5 @@ MonoBehaviour:
   titleText: UNC'S
   subtitleText: Press any key to start
   fadeSpeed: 2
+  backgroundSprite: {fileID: -4739645845395036636, guid: 3364f95c9ecb3014ea2fe54095f409af, type: 3}
+  titleSprite: {fileID: 21300000, guid: 52b06356a329a25429bdf952ad2278f7, type: 3}

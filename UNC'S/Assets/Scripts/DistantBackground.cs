@@ -19,6 +19,13 @@ public class DistantBackground : MonoBehaviour
     {
         backgroundRenderer = GetComponent<SpriteRenderer>();
 
+        // The menu backdrop object carries an Animator whose clip points at sprite fragments
+        // that no longer exist (title.png was re-imported as a single sprite). That clip sets
+        // the renderer's sprite to null every frame, which made the whole background invisible.
+        // Drop it so the SpriteRenderer keeps showing its serialized sprite instead.
+        var brokenAnimator = GetComponent<Animator>();
+        if (brokenAnimator != null) Destroy(brokenAnimator);
+
         if (target == null)
         {
             backgroundCamera = Camera.main;

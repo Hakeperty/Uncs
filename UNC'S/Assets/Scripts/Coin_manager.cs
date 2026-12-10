@@ -16,6 +16,16 @@ public static class Coin_manager
         OnCoinsChanged?.Invoke(TotalCoins);
     }
 
+    // Spends coins (shop purchases). Returns false when the player can't afford it.
+    public static bool Spend(int amount)
+    {
+        if (amount <= 0) return true;      // nothing to pay
+        if (TotalCoins < amount) return false;
+        TotalCoins -= amount;
+        OnCoinsChanged?.Invoke(TotalCoins);
+        return true;
+    }
+
     // Call on a full game restart if you want the count to go back to zero
     public static void Reset()
     {

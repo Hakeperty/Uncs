@@ -27,6 +27,11 @@ public class Sprite_animator : MonoBehaviour
     [Header("Clips (first one plays on start)")]
     public List<Clip> clips = new List<Clip>();
 
+    [Header("Sprint clip (auto-loaded from Resources, empty path disables it)")]
+    public string sprintResourcesPath = "lil_gibbs_running"; // Assets/Resources/lil_gibbs_running.png
+    public float sprintFps = 12f;
+    public int sprintCellPixels = 128; // frame size inside the sprint sheet (it's a grid of equal cells)
+
     [Header("Sheet layout")]
     public int cellPixels = 64;       // size of one frame in the sheet
 
@@ -59,7 +64,58 @@ public class Sprite_animator : MonoBehaviour
             lookup[clip.name] = clip;
         }
 
+        TryAddSprintClip(); // sprint art lives in Resources so it works everywhere without inspector setup
+
         if (clips.Count > 0) Play(clips[0].name);
+    }
+
+    // Registers a "sprint" clip from lil_gibbs_running.png. The importer's auto-sliced sub-sprites
+    // have inconsistent bounds/pivots (the frames jitter when played), so instead we slice the raw
+    // texture as a uniform grid here - every frame gets the same size and a bottom-centre pivot -
+    // and skip fully transparent cells so empty grid slots don't flash blank frames mid-cycle.
+    // Skipped silently when the png is missing or a clip with that name already exists.
+    void TryAddSprintClip()
+    {
+        if (string.IsNullOrEmpty(sprintResourcesPath)) return;
+        if (lookup.ContainsKey("sprint")) return;
+
+        var tex = Resources.Load<Texture2D>(sprintResourcesPath);
+        if (tex == null) return;
+
+        int cell = sprintCellPixels > 0 ? sprintCellPixels : cellPixels;
+        int cellsX = Mathf.Max(1, tex.width / cell);
+        int cellsY = Mathf.Max(1, tex.height / cell);
+        var all = Slice(tex, 0, cellsX * cellsY, cell);
+
+        // drop empty cells (e.g. unused grid slots) so the cycle never shows a blank frame.
+        // Needs "Read/Write Enabled" on the texture import; if that's off, fall back to all frames.
+        var frames = new List<Sprite>(all.Length);
+        try
+        {
+            var pixels = tex.GetPixels32();
+            foreach (var s in all)
+                if (!IsCellEmpty(pixels, tex.width, s.rect)) frames.Add(s);
+        }
+        catch (ArgumentException)
+        {
+            Debug.LogWarning("[Sprite_animator] sprint texture is not readable - enabling Read/Write on it keeps empty grid slots out of the cycle.");
+        }
+        if (frames.Count == 0) frames.AddRange(all); // nothing but empty art, or unreadable - play everything
+
+        var clip = new Clip { name = "sprint", frameCount = frames.Count, fps = sprintFps, loop = true };
+        clip.frames = frames.ToArray();
+        lookup[clip.name] = clip;
+        clips.Add(clip);
+    }
+
+    // True when every pixel inside the cell rect is (near) fully transparent.
+    static bool IsCellEmpty(Color32[] pixels, int textureWidth, Rect rect)
+    {
+        int x0 = (int)rect.xMin, y0 = (int)rect.yMin; // texture coords are bottom-up
+        for (int y = y0; y < y0 + (int)rect.height; y++)
+            for (int x = x0; x < x0 + (int)rect.width; x++)
+                if (pixels[y * textureWidth + x].a > 8) return false;
+        return true;
     }
 
     void BuildVisual()
