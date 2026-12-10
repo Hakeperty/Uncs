@@ -4959,7 +4959,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: be7bac033894dce4ea7e8f2e4a656278, type: 3}
+  m_Texture: {fileID: 2800000, guid: c4f8d0a56cc6f4e428a96eefcf6d1627, type: 3}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -6132,7 +6132,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -3592817335681496155, guid: 3776b9a93dcd83f40932b8a2c9a4bac6, type: 3}
+  m_Sprite: {fileID: -3592817335681496155, guid: 046e74ef22fa61e478f67c635ed58381, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -8183,7 +8183,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2467196110090843640, guid: 7f7642f7bed70c34fa5951dbad2c696e, type: 3}
+  m_Sprite: {fileID: 2467196110090843640, guid: 15a7a3c12bdccb746bcff4cfe37b9d65, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -9224,6 +9224,10 @@ PrefabInstance:
       propertyPath: facing
       value: -1
       objectReference: {fileID: 0}
+    - target: {fileID: 3815849227194566949, guid: e047fe6ca64c4cc1b48672ff106f9cc4, type: 3}
+      propertyPath: nextScene
+      value: 
+      objectReference: {fileID: 102900000, guid: a4a9b81c35a279f43a14d60e1c550619, type: 3}
     - target: {fileID: 3815849227194566949, guid: e047fe6ca64c4cc1b48672ff106f9cc4, type: 3}
       propertyPath: isStartPortal
       value: 0

@@ -670,6 +670,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e50856baa0d10243a9cd691c4ef9bc8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shop
+  titleSpritePath: Assets/graphics/button_1.png
   wallJumpPrice: 10
   secretCode: wwssadadba
   wallJumpForce: 13
@@ -680,6 +681,7 @@ MonoBehaviour:
   debugShortcuts: 1
   interactRange: 4
   hintHeight: 1.6
+  hintScale: 0.75
 --- !u!1001 &1228822878
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -732,6 +734,10 @@ PrefabInstance:
       propertyPath: direction
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3815849227194566949, guid: e047fe6ca64c4cc1b48672ff106f9cc4, type: 3}
+      propertyPath: nextScene
+      value: 
+      objectReference: {fileID: 102900000, guid: 5ccd00caf23dbc34ebac11701dc42387, type: 3}
     - target: {fileID: 3815849227194566949, guid: e047fe6ca64c4cc1b48672ff106f9cc4, type: 3}
       propertyPath: startsOpen
       value: 1

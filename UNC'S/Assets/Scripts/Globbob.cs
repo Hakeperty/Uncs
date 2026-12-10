@@ -188,9 +188,17 @@ public class Globbob : MonoBehaviour
         var box = ballGO.GetComponent<BoxCollider2D>();
         if (box != null) box.enabled = false;
 
-        // little pop away from the pile so it visibly drops off
+        // little pop away from the pile so it visibly drops off (and make sure it actually simulates)
         var rb = ballGO.GetComponent<Rigidbody2D>();
-        if (rb != null) rb.linearVelocity = new Vector2(Random.Range(-2f, 2f), Random.Range(1f, 3f));
+        if (rb != null)
+        {
+            rb.bodyType = RigidbodyType2D.Dynamic;
+            rb.simulated = true;
+            rb.gravityScale = 1f;
+            rb.constraints = RigidbodyConstraints2D.None;
+            rb.WakeUp();
+            rb.linearVelocity = new Vector2(Random.Range(-2f, 2f), Random.Range(1f, 3f));
+        }
     }
 
     void SnapToGround()
