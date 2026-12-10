@@ -148,7 +148,8 @@ public class Globbob : MonoBehaviour
         // the pile keeps the source frame's pivot so it doesn't shift when swapped
         var ballSprite = Sprite.Create(ballTex, new Rect(0f, 0f, S, S), new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect);
         ballSprite.name = src.name + "_topball";
-        var baseSprite = Sprite.Create(baseTex, new Rect(0f, 0f, w, h), src.pivot, ppu, 0, SpriteMeshType.FullRect);
+        // src.pivot is in pixels; Sprite.Create expects a normalized (0-1) pivot
+        var baseSprite = Sprite.Create(baseTex, new Rect(0f, 0f, w, h), new Vector2(src.pivot.x / w, src.pivot.y / h), ppu, 0, SpriteMeshType.FullRect);
         baseSprite.name = src.name + "_pile";
 
         // stop the animator overwriting our cut sprite, then show the headless pile
@@ -156,10 +157,11 @@ public class Globbob : MonoBehaviour
         sr.sprite = baseSprite;
 
         // world position of the ball's centre inside the source sprite (pivot-relative, flip-aware)
+        // cx/cy are in rect-local pixels; src.pivot is in pixels (same space). No rect offset / width multiply.
         float flip = sr.flipX ? -1f : 1f;
         Vector2 localCenter = new Vector2(
-            ((cx + 0.5f - rect.xMin) / ppu - src.pivot.x * w / ppu) * flip,
-            (cy + 0.5f - rect.yMin) / ppu - src.pivot.y * h / ppu);
+            (cx + 0.5f - src.pivot.x) / ppu * flip,
+            (cy + 0.5f - src.pivot.y) / ppu);
         Vector3 worldCenter = sr.transform.position + sr.transform.TransformVector(localCenter);
 
         var ballGO = new GameObject("Globbob_TopBall");
@@ -176,7 +178,8 @@ public class Globbob : MonoBehaviour
         // startsLoose is only read in Awake, so ForceLoose() is what actually makes it dynamic.
         var knock = ballGO.AddComponent<Knockable_ball>();
         knock.startsLoose = true;
-        knock.colliderRadiusOverride = radius / ppu * Mathf.Max(Mathf.Abs(ballSr.transform.lossyScale.x), 0.0001f);
+        // radius is in local sprite units; CircleCollider2D.radius is also local (transform scale applies).
+        knock.colliderRadiusOverride = radius / ppu;
         knock.RefitCircle();
         knock.ForceLoose();
 
