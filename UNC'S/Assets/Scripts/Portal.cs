@@ -1,5 +1,8 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 // Start / end portal for a level.
 //  - Start portal: when the level loads, the player is moved to the portal's glowing side and
@@ -30,7 +33,10 @@ public class Portal : MonoBehaviour
     public float openFadeTime = 0.6f;
 
     [Header("End portal")]
-    public string nextScene = "";        // empty = next scene in Build Settings (or restart if this is the last one)
+    [Tooltip("Drag a scene from the Project window here. Leave empty to use the next scene in Build Settings " +
+             "(or restart this level if it's the last one). The dragged scene must also be added to Build Settings " +
+             "to load at runtime - you'll get a console warning if it isn't.")]
+    public SceneAsset nextScene;          // drag & drop from the Project window
 
     [Header("Ground snap")]
     public bool snapToGround = true;
@@ -155,10 +161,38 @@ public class Portal : MonoBehaviour
 
     void LoadNext()
     {
-        if (!string.IsNullOrEmpty(nextScene)) { SceneManager.LoadScene(nextScene); return; }
+        string sceneToLoad = ResolveNextScene();
+        if (!string.IsNullOrEmpty(sceneToLoad)) { SceneManager.LoadScene(sceneToLoad); return; }
 
         int next = SceneManager.GetActiveScene().buildIndex + 1;
         if (next < SceneManager.sceneCountInBuildSettings) SceneManager.LoadScene(next);
         else SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); // last level: play it again 
     }
+
+    // Turns the dragged SceneAsset into something LoadScene understands. In the editor we can read the
+    // real asset path; in a build the scene still has to be in Build Settings, so fall back to its name.
+    string ResolveNextScene()
+    {
+        if (nextScene == null) return "";
+
+#if UNITY_EDITOR
+        string path = UnityEditor.AssetDatabase.GetAssetPath(nextScene);
+        if (!string.IsNullOrEmpty(path)) return System.IO.Path.GetFileNameWithoutExtension(path);
+#endif
+        return nextScene.name; // asset file name == scene name, works when it's in Build Settings
+    }
+
+#if UNITY_EDITOR
+    // Warn right away (in the inspector) if a dragged scene was never added to Build Settings -
+    // that's the usual reason an end portal "doesn't work".
+    void OnValidate()
+    {
+        if (nextScene == null || isStartPortal) return;
+        string path = UnityEditor.AssetDatabase.GetAssetPath(nextScene);
+        foreach (var sc in UnityEditor.EditorBuildSettings.scenes)
+            if (sc.enabled && System.IO.Path.GetFileNameWithoutExtension(sc.path) == nextScene.name) return;
+        Debug.LogWarning($"[Portal] '{nextScene.name}' is not in Build Settings (File > Build Profiles). " +
+                         "Add it there or the end portal can't load it.", this);
+    }
+#endif
 }

@@ -11,6 +11,9 @@ public class Knockable_ball : MonoBehaviour
     public float knockSpeed = 4f;        // player speed needed to knock the ball off its perch
     public bool startsLoose = false;     // tick if it should already be a physics object at start
 
+    [Header("Collider")]
+    public float colliderRadiusOverride = 0f; // >0 forces this world-space radius instead of fitting the sprite
+
     [Header("Physics (used once knocked)")]
     public float mass = 1.5f;
     public float bounce = 0.3f;
@@ -49,6 +52,12 @@ public class Knockable_ball : MonoBehaviour
     // Match the ball's collider to whatever sprite is on this object (or its Visual child).
     void FitCircleToSprite()
     {
+        if (colliderRadiusOverride > 0f)
+        {
+            circle.radius = colliderRadiusOverride;
+            return;
+        }
+
         var sr = GetComponent<SpriteRenderer>();
         if (sr == null) sr = GetComponentInChildren<SpriteRenderer>();
         if (sr != null && sr.sprite != null)
@@ -79,6 +88,9 @@ public class Knockable_ball : MonoBehaviour
 
     // Called by other scripts (e.g. Globbob when the player touches it) to knock the ball off.
     public void ForceLoose() => Loose(false);
+
+    // Re-measure the circle collider after changing colliderRadiusOverride post-Awake.
+    public void RefitCircle() => FitCircleToSprite();
 
     // Nudge the rolling ball away from the player so walking into it pushes it along.
     void Shove(Rigidbody2D playerRb, Collision2D col)

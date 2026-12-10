@@ -14,6 +14,10 @@ public class Shop : MonoBehaviour
     // True once wall jump has been bought or unlocked with the code (whole play session).
     public static bool WallJumpUnlocked { get; private set; }
 
+    [Header("Title art")]
+    [Tooltip("Pixel-art sign shown as the shop title (e.g. Assets/graphics/button_1.png). Empty = plain text title.")]
+    public string titleSpritePath = "Assets/graphics/button_1.png";
+
     [Header("Values - tweak freely")]
     public int wallJumpPrice = 0;           // coins the wall jump upgrade costs (0 = free)
     public string secretCode = "WALLJUMP"; // type this anywhere to unlock for free
@@ -32,6 +36,7 @@ public class Shop : MonoBehaviour
     [Header("Interaction")]
     public float interactRange = 2.5f;      // how close the player must be to press E
     public float hintHeight = 1.6f;         // world units above the shop where the "Press E" hint floats
+    [Range(0.1f, 2f)] public float hintScale = 0.75f; // overall size of the floating E sign
 
     public bool IsOpen { get { return open; } }
 
@@ -182,16 +187,82 @@ public class Shop : MonoBehaviour
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 997;
 
-        var lblGO = new GameObject("Label", typeof(RectTransform), typeof(Text));
-        lblGO.transform.SetParent(canvasGO.transform, false);
-        var rt = lblGO.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(600f, 80f);
-        var lbl = lblGO.GetComponent<Text>();
-        lbl.text = "Press E to shop";
-        lbl.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        lbl.fontSize = 42;
-        lbl.alignment = TextAnchor.MiddleCenter;
-        lbl.color = new Color(1f, 0.95f, 0.6f);
+        // pixel-art button sign (button_1.png) instead of a plain text label;
+        // falls back to the runtime-drawn keycap if the asset is missing
+        var imgGO = new GameObject("Keycap", typeof(RectTransform), typeof(Image));
+        imgGO.transform.SetParent(canvasGO.transform, false);
+        var rt = imgGO.GetComponent<RectTransform>();
+        rt.sizeDelta = new Vector2(220f * hintScale, 96f * hintScale);
+        var img = imgGO.GetComponent<Image>();
+        var sign = LoadTitleSprite();
+        if (sign != null)
+        {
+            img.sprite = sign;
+            img.preserveAspect = true; // keep the sign's own proportions
+        }
+        else
+        {
+            rt.sizeDelta = new Vector2(76f * hintScale, 76f * hintScale);
+            img.sprite = MakeKeycapSprite();
+        }
+        img.color = Color.white;
+    }
+
+    // Draws a keyboard-key style "E" keycap at runtime: dark rounded plate, warm outline and glyph.
+    static Sprite MakeKeycapSprite()
+    {
+        const int S = 48;                 // texture size (kept small + point-filtered for the pixel look)
+        const float radius = 7f;           // corner rounding of the key
+        const float border = 3.5f;         // outline thickness
+
+        var warm = new Color(1f, 0.95f, 0.6f);            // same color the old hint text used
+        var fill = new Color(0.05f, 0.05f, 0.12f, 0.85f); // dark navy plate
+
+        var tex = new Texture2D(S, S, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Point;
+        var px = new Color[S * S];
+
+        // E glyph laid out on the 48px grid: left stem + top/middle/bottom bars
+        const int gx0 = 15, gx1 = 32;   // glyph horizontal span (inclusive)
+        const int gy0 = 10, gy1 = S - 11; // glyph vertical span (inclusive)
+        const int stemW = 5;              // vertical stem width
+        const int barH = 5;               // horizontal bar height
+
+        for (int y = 0; y < S; y++)
+        {
+            for (int x = 0; x < S; x++)
+            {
+                // signed distance to a rounded-rect edge (same trick as Time_UI's plate)
+                float dx = Mathf.Max(radius - x, x - (S - 1f - radius));
+                float dy = Mathf.Max(radius - y, y - (S - 1f - radius));
+                float dist = Mathf.Sqrt(dx * dx + dy * dy) - radius;
+
+                Color c = Color.clear;
+                if (dist <= 0.5f) // inside the key plate
+                {
+                    bool onBorder = dist >= -border;
+
+                    bool inGlyph = false;
+                    if (x >= gx0 && x <= gx1 && y >= gy0 && y <= gy1)
+                    {
+                        bool isStem    = x < gx0 + stemW;
+                        bool topBar    = y > gy1 - barH;
+                        bool bottomBar = y < gy0 + barH;
+                        int mid = (gy0 + gy1) / 2;
+                        bool midBar    = y >= mid - barH / 2 && y <= mid + barH / 2;
+                        // middle arm is a touch shorter, like a real keycap glyph
+                        inGlyph = isStem || topBar || bottomBar || (midBar && x < gx1 - 3);
+                    }
+
+                    c = onBorder ? warm : (inGlyph ? warm : fill);
+                }
+                px[y * S + x] = c;
+            }
+        }
+
+        tex.SetPixels(px);
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0f, 0f, S, S), new Vector2(0.5f, 0.5f), S);
     }
 
     void CachePlayer()
@@ -415,6 +486,27 @@ public class Shop : MonoBehaviour
         titleRect.anchoredPosition = new Vector2(0f, -45f);
         titleRect.sizeDelta = new Vector2(920f, 100f);
 
+        // swap the plain "SHOP" text for the pixel-art sign (button_1.png) when available
+        var titleSprite = LoadTitleSprite();
+        if (titleSprite != null)
+        {
+            var imgGO = new GameObject("TitleImage", typeof(RectTransform), typeof(Image));
+            imgGO.transform.SetParent(panelRect, false);
+            var imgRt = imgGO.GetComponent<RectTransform>();
+            imgRt.anchorMin = imgRt.anchorMax = new Vector2(0.5f, 1f);
+            imgRt.anchoredPosition = new Vector2(0f, -70f);
+            float signH = 130f; // keep the square sign a readable size at the top of the panel
+            imgRt.sizeDelta = new Vector2(signH, signH);
+            var titleImg = imgGO.GetComponent<Image>();
+            titleImg.sprite = titleSprite;
+            titleImg.preserveAspect = true;
+            titleImg.raycastTarget = false;
+
+            // hide the text version behind the image (keeps layout code untouched)
+            var txt = titleGO.GetComponent<Text>();
+            if (txt != null) txt.enabled = false;
+        }
+
         coinsLbl = MakeText("Coins", "Coins: 0", 48, Color.white, panelRect).GetComponent<Text>();
         var coinsRect = coinsLbl.GetComponent<RectTransform>();
         coinsRect.anchorMin = coinsRect.anchorMax = new Vector2(0.5f, 1f);
@@ -469,6 +561,22 @@ public class Shop : MonoBehaviour
 
         MakeText("Label", "Button", 44, Color.white, btnRect);
         return btn;
+    }
+
+    // Loads the pixel-art shop sign. Tries the Assets path first (editor), then Resources
+    // (works in builds too - a copy lives at Assets/Resources/button_1.png). Returns null when
+    // nothing is found so the plain text title stays as fallback.
+    Sprite LoadTitleSprite()
+    {
+        if (string.IsNullOrEmpty(titleSpritePath)) return null;
+#if UNITY_EDITOR
+        var editorSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(titleSpritePath);
+        if (editorSprite != null) return editorSprite;
+#endif
+        var fromResources = Resources.Load<Sprite>("button_1");
+        if (fromResources != null) return fromResources;
+        Debug.LogWarning($"[Shop] title sprite not found ('{titleSpritePath}' or Resources/button_1) - using text title.", this);
+        return null;
     }
 
     GameObject MakeText(string name, string content, int size, Color color, RectTransform parent)
