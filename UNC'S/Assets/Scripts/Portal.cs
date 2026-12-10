@@ -13,10 +13,16 @@ using UnityEngine.SceneManagement;
 [RequireComponent(typeof(BoxCollider2D))]
 public class Portal : MonoBehaviour
 {
+    // Which way the portal points / where the player comes out of it.
+    public enum Direction { Right, Left, Up, Down }
+
     public bool isStartPortal = true;
+    [Tooltip("Direction the portal faces: flips the art and decides which side the player exits on.")]
+    public Direction direction = Direction.Right;
+    [Tooltip("Legacy left/right facing (1 = right, -1 = left). Ignored when direction is Up/Down.")]
     public int facing = 1;               // side the green glow is on: 1 = right, -1 = left
-    public float exitDistance = 3f;      // how far out from the portal the player appears
-    public float exitHeight = 2.5f;      // player spawn height above the portal's base
+    public float exitDistance = 3f;      // how far out from the portal the player appears (horizontal)
+    public float exitHeight = 2.5f;      // player spawn height above the portal's base (vertical exits use this too)
 
     [Header("Open / closed")]
     public bool startsOpen = false;      // end portals wait for a Globbob; start portals are always open
@@ -43,7 +49,7 @@ public class Portal : MonoBehaviour
         if (snapToGround) SnapToGround();
 
         anim = GetComponent<Sprite_animator>();
-        if (anim != null) anim.SetFacing(facing);
+        if (anim != null) anim.SetFacing(FlipX());
 
         IsOpen = isStartPortal || startsOpen;
         openBlend = IsOpen ? 1f : 0f;
@@ -98,15 +104,39 @@ public class Portal : MonoBehaviour
         }
     }
 
+    // Horizontal component of the facing direction (1 = right, -1 = left). Vertical
+    // directions keep whatever horizontal flip was serialized in `facing`.
+    int FlipX()
+    {
+        switch (direction)
+        {
+            case Direction.Right: return 1;
+            case Direction.Left: return -1;
+            default: return facing != 0 ? facing : 1; // Up/Down don't flip the art sideways
+        }
+    }
+
     void PlacePlayer()
     {
         var player = GameObject.FindGameObjectWithTag("Player");
         if (player == null) return;
 
-        Vector3 pos = transform.position + new Vector3(facing * exitDistance, exitHeight, 0f);
+        Vector3 pos = transform.position + ExitOffset();
         player.transform.position = pos;
         var rb = player.GetComponent<Rigidbody2D>();
         if (rb != null) { rb.position = pos; rb.linearVelocity = Vector2.zero; }
+    }
+
+    // Where the player appears relative to the portal, based on which way it points.
+    Vector3 ExitOffset()
+    {
+        switch (direction)
+        {
+            case Direction.Left: return new Vector3(-exitDistance, exitHeight * 0.5f, 0f);
+            case Direction.Up: return new Vector3(0f, exitDistance + exitHeight, 0f);
+            case Direction.Down: return new Vector3(0f, -(exitDistance + exitHeight), 0f);
+            default: return new Vector3(exitDistance, exitHeight, 0f); // Right
+        }
     }
 
     void OnTriggerEnter2D(Collider2D other) => TryEnter(other);
