@@ -82,6 +82,9 @@ public class Player_controller : MonoBehaviour
         // the shop unlocks wall jumping for the whole game; re-apply after scene loads / respawns
         var shop = Shop.Instance;
         if (shop != null && Shop.WallJumpUnlocked) ApplyShopWallJump(shop.wallJumpForce, shop.wallJumpPush);
+        // Fallback: if no Shop in this scene, check the persistent Game_progress flag
+        // (set when the player buys wall-jump in the Shop, or when the builder runs Lvl_3).
+        else if (Game_progress.WallJumpUnlocked) ApplyShopWallJump(13f, 9f);
 
         if (kickObject == null)
         {

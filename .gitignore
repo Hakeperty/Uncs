@@ -1,3 +1,9 @@
+# Local-only tooling config - keep out of the repo
+/.opencode/opencode.json
+**/.opencode/opencode.json
+opencode.local.jsonc
+mcp-for-unity.local.*
+
 # This .gitignore file should be placed at the root of your Unity project directory
 #
 # Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore

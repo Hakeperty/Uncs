@@ -4,7 +4,7 @@ using System;
 // nothing to set up in the scene - just place Coin prefabs and they count automatically.
 public static class Coin_manager
 {
-    public static int TotalCoins { get; private set; }
+    public static int TotalCoins { get; set; }
 
     // Fired with the new total whenever a coin is collected - hook your UI up to this
     public static event Action<int> OnCoinsChanged;
