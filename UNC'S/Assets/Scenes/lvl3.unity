@@ -90589,7 +90589,7 @@ PrefabInstance:
     - target: {fileID: 3815849227194566949, guid: e047fe6ca64c4cc1b48672ff106f9cc4, type: 3}
       propertyPath: nextScene
       value: 
-      objectReference: {fileID: 102900000, guid: 95106ffb55fc7384a82c3becc1d56297, type: 3}
+      objectReference: {fileID: 0}
     - target: {fileID: 3815849227194566949, guid: e047fe6ca64c4cc1b48672ff106f9cc4, type: 3}
       propertyPath: isStartPortal
       value: 0
@@ -90760,7 +90760,7 @@ PrefabInstance:
       objectReference: {fileID: 1114766979}
     - target: {fileID: 9185977618951345401, guid: 042272e22c78dbb43acd2651434174b0, type: 3}
       propertyPath: wallJump
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9185977618951345401, guid: 042272e22c78dbb43acd2651434174b0, type: 3}
       propertyPath: kickObject
