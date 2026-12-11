@@ -32,8 +32,11 @@ public class Sprite_animator : MonoBehaviour
     public float sprintFps = 12f;
     public int sprintCellPixels = 128; // frame size inside the sprint sheet (it's a grid of equal cells)
 
-    [Header("Wall jump clip (single tall image, auto-loaded from Resources)")]
+    [Header("Wall jump clip (grid of equal cells, auto-loaded from Resources)")]
     public string wallJumpResourcesPath = "lil_gibbs_walljump"; // Assets/Resources/lil_gibbs_walljump.png
+    public int wallJumpCellPixels = 0;   // frame size inside the sheet; 0 = auto (texture width -> vertical strip of poses)
+    public float wallJumpFps = 10f;      // playback speed when a pose clip has multiple frames
+    public bool wallJumpFlipX = true;    // mirror the wall-jump art horizontally (tick if it faces the wrong way)
 
     [Header("Sheet layout")]
     public int cellPixels = 64;       // size of one frame in the sheet
@@ -112,9 +115,12 @@ public class Sprite_animator : MonoBehaviour
         clips.Add(clip);
     }
 
-    // Registers a "walljump" clip from lil_gibbs_walljump.png. That sheet is ONE tall image
-    // (the whole png is a single frame), so it's registered as a one-frame clip - the player
-    // controller holds it while airborne after a wall jump. Skipped when the png is missing.
+    // Registers the wall poses from lil_gibbs_walljump.png, a vertical strip of square pose cells
+    // (e.g. 128x256 = two 128px poses stacked). The top cell is the push-off pose ("walljump",
+    // held by the controller right after a wall jump) and the bottom cell is the sideways brace
+    // pose ("wallslide", shown while the player is in contact with a wall). Each clip gets its own
+    // single frame so every moment shows the pose that belongs to it. Falls back to whatever frames
+    // exist when the sheet isn't a clean two-pose strip. Skipped when the png is missing.
     void TryAddWallJumpClip()
     {
         if (string.IsNullOrEmpty(wallJumpResourcesPath)) return;
@@ -123,15 +129,78 @@ public class Sprite_animator : MonoBehaviour
         var tex = Resources.Load<Texture2D>(wallJumpResourcesPath);
         if (tex == null) return;
 
-        // bottom-centre pivot so FitToCollider's foot alignment works like the other clips
-        var sprite = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0f),
-            cellPixels > 0 ? cellPixels : 64, 0, SpriteMeshType.FullRect);
-        sprite.name = tex.name + "_walljump";
+        // Frame cell size: honour an explicit value, else auto-detect a vertical strip of square
+        // cells (height an exact multiple of the width). Anything else falls back to one big frame.
+        int cell = wallJumpCellPixels > 0 ? wallJumpCellPixels : 0;
+        if (cell <= 0)
+            cell = (tex.height % tex.width == 0 && tex.height > tex.width) ? tex.width : Mathf.Max(tex.width, tex.height);
 
-        var clip = new Clip { name = "walljump", frameCount = 1, fps = 1f, loop = false };
-        clip.frames = new[] { sprite };
+        // not a strip -> both poses share the whole png as one sprite
+        if (cell >= tex.width && cell >= tex.height)
+        {
+            var sprite = Sprite.Create(tex, MirrorRect(new Rect(0f, 0f, tex.width, tex.height), tex.width, wallJumpFlipX),
+                new Vector2(0.5f, 0f), Mathf.Max(cellPixels, 64), 0, SpriteMeshType.FullRect);
+            sprite.name = tex.name + "_wall";
+            AddWallClip("walljump", sprite, false);
+            AddWallClip("wallslide", sprite, true);
+            return;
+        }
+
+        int cellsX = Mathf.Max(1, tex.width / cell);
+        int cellsY = Mathf.Max(1, tex.height / cell);
+        var all = Slice(tex, 0, cellsX * cellsY, cell);
+        if (wallJumpFlipX) for (int i = 0; i < all.Length; i++) all[i] = MirrorSprite(all[i], tex.width);
+
+        // drop empty grid slots so a pose never shows blank art (needs Read/Write on the texture)
+        var frames = new List<Sprite>(all.Length);
+        try
+        {
+            var pixels = tex.GetPixels32();
+            foreach (var s in all)
+                if (!IsCellEmpty(pixels, tex.width, s.rect)) frames.Add(s);
+        }
+        catch (ArgumentException)
+        {
+            Debug.LogWarning("[Sprite_animator] wall-jump texture is not readable - enabling Read/Write keeps empty grid slots out of the cycle.");
+        }
+        if (frames.Count == 0) frames.AddRange(all); // nothing but empty art, or unreadable - use everything
+
+        // top cell = push-off pose, bottom cell = sideways brace; degrade gracefully when there's
+        // only one usable frame so both clips still get something to show.
+        Sprite launch = frames[0];
+        Sprite slide = frames.Count >= 2 ? frames[frames.Count - 1] : launch;
+
+        AddWallClip("walljump", launch, false);
+        AddWallClip("wallslide", slide, true);
+    }
+
+    // Registers a one-frame wall clip (push-off or brace pose) under `name`.
+    void AddWallClip(string name, Sprite frame, bool loop)
+    {
+        if (frame == null || lookup.ContainsKey(name)) return;
+        var clip = new Clip { name = name, frameCount = 1, fps = loop ? Mathf.Max(1f, wallJumpFps) : 1f, loop = loop };
+        clip.frames = new[] { frame };
         lookup[clip.name] = clip;
         clips.Add(clip);
+    }
+
+    // Mirrors a source rect horizontally within the texture width (Sprite.textureRect is read-only,
+    // so we flip the rect before handing it to Sprite.Create). A negative-width rect maps the pixels
+    // in reverse, which faces the sprite the other way without touching the png.
+    static Rect MirrorRect(Rect r, float texWidth, bool flip)
+    {
+        if (!flip) return r;
+        return new Rect(texWidth - (r.x + r.width), r.y, r.width, r.height);
+    }
+
+    // Re-creates a sliced frame from its mirrored source rect (same pivot/ppu/mesh as Slice uses).
+    static Sprite MirrorSprite(Sprite s, float texWidth)
+    {
+        if (s == null) return s;
+        Rect m = MirrorRect(s.textureRect, texWidth, true);
+        var spr = Sprite.Create(s.texture, m, new Vector2(0.5f, 0f), Mathf.RoundToInt(m.width), 0, SpriteMeshType.FullRect);
+        spr.name = s.name + "_flip";
+        return spr;
     }
 
     // True when every pixel inside the cell rect is (near) fully transparent.

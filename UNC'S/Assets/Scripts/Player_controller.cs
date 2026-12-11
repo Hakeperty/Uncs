@@ -429,10 +429,20 @@ public class Player_controller : MonoBehaviour
         string clip = anim.CurrentClip;
         if ((clip == "kick" || clip == "jumpkick") && !anim.IsFinished) return;
 
-        // hold the wall-jump pose for a moment after a wall jump (before the air state takes over)
+        // hold the wall-jump pose for a moment after a wall jump (before the air state takes over).
+        // Play WITHOUT restart so a multi-frame sheet actually animates through its frames instead of
+        // being reset to frame 0 every tick.
         if (wallJumpAnimTimer > 0f)
         {
-            anim.Play("walljump", true);
+            anim.Play("walljump");
+            return;
+        }
+
+        // sliding along a wall: show the sideways brace pose while in contact with it, so the
+        // character reads as clinging to the wall instead of floating in the air state.
+        if (!grounded && wallContacts.Count > 0 && anim.Has("wallslide"))
+        {
+            anim.Play("wallslide");
             return;
         }
 
