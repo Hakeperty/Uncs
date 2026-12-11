@@ -91148,7 +91148,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3815849227194566949, guid: e047fe6ca64c4cc1b48672ff106f9cc4, type: 3}
       propertyPath: nextScene
-      value: 
+      value: MainMenu
       objectReference: {fileID: 0}
     - target: {fileID: 3815849227194566949, guid: e047fe6ca64c4cc1b48672ff106f9cc4, type: 3}
       propertyPath: isStartPortal
