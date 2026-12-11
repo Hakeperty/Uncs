@@ -350,13 +350,12 @@ public class Player_controller : MonoBehaviour
         bool kickPressed = keyboard != null && (keyboard.eKey.wasPressedThisFrame);
         if (kickPressed && !ShopBlocksInput()) DoKick();
 
-        // ESC restarts the current level without checkpoints (fresh reload). Disabled in the
-        // shop level so it can't interfere with shop mechanics, and while the shop menu is open.
+        // ESC brings the player back to the main menu instead of restarting from the latest checkpoint.
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame
             && !ControlsLocked && !ShopBlocksInput()
             && SceneManager.GetActiveScene().name != "Shop")
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            SceneManager.LoadScene("MainMenu");
         }
 
         // F = flip off. Holding F keeps the pose up.
