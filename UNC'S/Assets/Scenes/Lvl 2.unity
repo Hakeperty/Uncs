@@ -14609,6 +14609,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1114766979}
     - target: {fileID: 9185977618951345401, guid: 042272e22c78dbb43acd2651434174b0, type: 3}
+      propertyPath: sprint
+      value: 13
+      objectReference: {fileID: 0}
+    - target: {fileID: 9185977618951345401, guid: 042272e22c78dbb43acd2651434174b0, type: 3}
       propertyPath: kickForce
       value: 16
       objectReference: {fileID: 0}
