@@ -4745,6 +4745,8 @@ GameObject:
   - component: {fileID: 960102692}
   - component: {fileID: 960102694}
   - component: {fileID: 960102695}
+  - component: {fileID: 960102696}
+  - component: {fileID: 960102697}
   m_Layer: 0
   m_Name: Manager_obj
   m_TagString: Untagged
@@ -4813,6 +4815,46 @@ MonoBehaviour:
   lostHeartSprite: {fileID: 8770636143936024278, guid: a34cd469a52c19b43b9ef5a55d11ae83, type: 3}
   iconSize: 64
   spacing: 8
+  margin: {x: 24, y: 24}
+--- !u!114 &960102696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960102691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45c678e93e67a784a9a97c8333c82f6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Time_UI
+  fontSize: 56
+  offsetY: 18
+  normalColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  lowTimeColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  lowTimeThreshold: 30
+  showPanel: 1
+  panelColor: {r: 0.05, g: 0.05, b: 0.12, a: 0.75}
+  panelPaddingX: 36
+  panelPaddingY: 14
+  pulseWhenLow: 1
+  pulseSpeed: 6
+  pulseAmount: 0.15
+--- !u!114 &960102697
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960102691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69f5e686514f4ca4b3b3e51a8fb8c7af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Coin_UI
+  coinSprite: {fileID: -7851851914701883017, guid: 100519fa607036344a44352a6361d78a, type: 3}
+  iconSize: 48
+  fontSize: 48
   margin: {x: 24, y: 24}
 --- !u!4 &1015767835 stripped
 Transform:

@@ -6947,7 +6947,7 @@ GameObject:
   - component: {fileID: 1215542272}
   - component: {fileID: 1215542271}
   m_Layer: 5
-  m_Name: Canvas
+  m_Name: TEXT
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126757,7 +126757,7 @@ GameObject:
   - component: {fileID: 1977434091}
   - component: {fileID: 1977434090}
   m_Layer: 5
-  m_Name: Text (TMP)
+  m_Name: TIPS
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
