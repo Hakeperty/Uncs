@@ -352,6 +352,8 @@ MonoBehaviour:
   credits: {fileID: 1937392121}
   gameOver: {fileID: 0}
   currentScene: 
+  titleImageHeight: 170
+  titleTopMargin: 60
 --- !u!1 &634240132
 GameObject:
   m_ObjectHideFlags: 0
@@ -1009,6 +1011,50 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 852401149}
   m_CullTransparentMesh: 1
+--- !u!1 &960103001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 960103002}
+  - component: {fileID: 960103003}
+  m_Layer: 0
+  m_Name: SplashScreen
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &960103002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960103001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &960103003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960103001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Splash_screen
 --- !u!1 &984827571
 GameObject:
   m_ObjectHideFlags: 0
@@ -2331,20 +2377,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3000000001
-MonoBehaviour:
+--- !u!1001 &2056035955
+PrefabInstance:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2006187552}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 736503e6807942f48a3ecb696af1f931, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::DistantBackground
-  target: {fileID: 0}
-  followFactor: 0.98
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5200330187586284330, guid: 782a242b13b407b45b445f114c353c9d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 32.65219
+      objectReference: {fileID: 0}
+    - target: {fileID: 5200330187586284330, guid: 782a242b13b407b45b445f114c353c9d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -27.91401
+      objectReference: {fileID: 0}
+    - target: {fileID: 5200330187586284330, guid: 782a242b13b407b45b445f114c353c9d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5200330187586284330, guid: 782a242b13b407b45b445f114c353c9d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5200330187586284330, guid: 782a242b13b407b45b445f114c353c9d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5200330187586284330, guid: 782a242b13b407b45b445f114c353c9d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5200330187586284330, guid: 782a242b13b407b45b445f114c353c9d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5200330187586284330, guid: 782a242b13b407b45b445f114c353c9d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5200330187586284330, guid: 782a242b13b407b45b445f114c353c9d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5200330187586284330, guid: 782a242b13b407b45b445f114c353c9d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8424895448608529929, guid: 782a242b13b407b45b445f114c353c9d, type: 3}
+      propertyPath: m_Name
+      value: Background Music Player
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 782a242b13b407b45b445f114c353c9d, type: 3}
 --- !u!1 &2080391478
 GameObject:
   m_ObjectHideFlags: 0
@@ -2482,62 +2571,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2080391478}
   m_CullTransparentMesh: 1
---- !u!1660057539 &9223372036854775807
-SceneRoots:
-  m_ObjectHideFlags: 0
-  m_Roots:
-  - {fileID: 960103001}
-  - {fileID: 1186349008}
-  - {fileID: 1336071880}
-  - {fileID: 610030905}
-  - {fileID: 2006187555}
-
---- !u!1 &960103001
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 960103002}
-  - component: {fileID: 960103003}
-  m_Layer: 0
-  m_Name: SplashScreen
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &960103002
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 960103001}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &960103003
+--- !u!114 &3000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 960103001}
+  m_GameObject: {fileID: 2006187552}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {guid: a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Splash_screen
-  titleText: UNC'S
-  subtitleText: Press any key to start
-  fadeSpeed: 2
-  backgroundSprite: {fileID: -4739645845395036636, guid: 3364f95c9ecb3014ea2fe54095f409af, type: 3}
-  titleSprite: {fileID: 21300000, guid: 52b06356a329a25429bdf952ad2278f7, type: 3}
+  m_Script: {fileID: 11500000, guid: 736503e6807942f48a3ecb696af1f931, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DistantBackground
+  target: {fileID: 0}
+  followFactor: 0.98
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 1186349008}
+  - {fileID: 1336071880}
+  - {fileID: 610030905}
+  - {fileID: 2006187555}
+  - {fileID: 960103002}
+  - {fileID: 2056035955}
