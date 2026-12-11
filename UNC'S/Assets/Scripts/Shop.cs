@@ -12,6 +12,7 @@ public class Shop : MonoBehaviour
     public static Shop Instance { get; private set; }
 
     // True once wall jump has been bought or unlocked with the code (whole play session).
+
     public static bool WallJumpUnlocked { get; private set; }
 
     [Header("Title art")]
