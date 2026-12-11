@@ -4,7 +4,7 @@ using UnityEngine;
 public class Heart_manager : MonoBehaviour
 {
     [Header("Hearts")]
-    public int maxHearts = 3;            // player always has 3 hearts
+    public int maxHearts = 3;            // player always starts with 3 hearts
     public int currentHearts;
 
     [Header("Damage")]
@@ -23,7 +23,10 @@ public class Heart_manager : MonoBehaviour
 
     void Awake()
     {
-        ResetHearts(); // start with full hearts
+        // Honor any previously purchased max-heart upgrades from Game_progress.
+        int owned = Game_progress.OwnedMaxHearts;
+        if (owned > maxHearts) maxHearts = owned;
+        ResetHearts(); // start with full hearts respecting the (possibly upgraded) max
     }
 
     // Returns true if the player is still alive after the hit, false if game over.
@@ -79,6 +82,16 @@ public class Heart_manager : MonoBehaviour
     {
         if (IsDead) return;
         currentHearts = maxHearts;
+        OnHeartsChanged?.Invoke(currentHearts, maxHearts);
+    }
+
+    // Shop "set max hearts": permanently sets the max heart count (e.g. from 3 to 4).
+    // If the player already owns this many, it's a no-op.
+    public void SetMaxHearts(int count)
+    {
+        if (count <= maxHearts) return; // already at or above this count
+        maxHearts = count;
+        currentHearts = Mathf.Min(currentHearts, maxHearts);
         OnHeartsChanged?.Invoke(currentHearts, maxHearts);
     }
 
